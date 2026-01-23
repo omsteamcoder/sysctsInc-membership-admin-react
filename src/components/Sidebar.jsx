@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { 
   LayoutDashboard, Users, UserCircle, FileText, 
-  Package, CreditCard, Ticket, ShieldCheck, History, ChevronLeft 
+  Package, CreditCard, Ticket, ShieldCheck, History, ChevronLeft ,Layers,CalendarCheck 
 } from "lucide-react";
 
 const Sidebar = ({ badgeCounts }) => {
@@ -33,6 +33,31 @@ const Sidebar = ({ badgeCounts }) => {
         { name: "Audit Logs", path: "/audit-logs", icon: <History size={20} />, badge: badgeCounts.auditLogs },
       ],
     },
+    {
+  label: "Tour Management",
+  items: [
+    {
+      name: "Tour Dashboard",
+      path: "/tour-dashboard",
+      icon: <LayoutDashboard size={20} />,
+    },
+    {
+      name: "Tour Packages",
+      path: "/tour-packages",
+      icon: <Package size={20} />,
+    },
+    {
+      name: "Tour Categories",
+      path: "/tour-categories",
+      icon: <Layers size={20} />,
+    },
+    {
+      name: "Tour Bookings",
+      path: "/tour-bookings",
+      icon: <CalendarCheck size={20} />,
+    },
+  ],
+},
   ];
 
   return (

@@ -72,7 +72,7 @@ export function TicketList() {
   );
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <div className="w-full mx-auto px-4 py-8 space-y-6">
       {/* Header & Search */}
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

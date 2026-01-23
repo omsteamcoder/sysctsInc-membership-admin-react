@@ -130,6 +130,74 @@ export const auditLogsApi = {
   cleanup: () => apiClient.delete("/audit-logs/cleanup"),
 };
 
+// -------------------- TOURS API --------------------
+export const toursApi = {
+  // ========== PUBLIC ENDPOINTS ==========
+  
+  // Tour Packages
+  getAllPackages: (params) => apiClient.get("/tours/packages", { params }),
+  
+  getFeaturedTours: (limit) => 
+    apiClient.get("/tours/packages/featured", { params: { limit } }),
+  
+  getPackageById: (id) => apiClient.get(`/tours/packages/${id}`),
+  
+  getPackageBySlug: (slug) => apiClient.get(`/tours/packages/slug/${slug}`),
+  
+  // Tour Categories
+  getAllCategories: (active = true) => 
+    apiClient.get("/tours/categories", { params: { active } }),
+  
+  // Tour Destinations
+  getAllDestinations: (params) => 
+    apiClient.get("/tours/destinations", { params }),
+  
+  getPopularDestinations: (limit) => 
+    apiClient.get("/tours/destinations/popular", { params: { limit } }),
+  
+  // Tour Departures
+  getDepartures: (tourId, params) => 
+    apiClient.get(`/tours/departures/${tourId}`, { params }),
+  
+  // ========== PROTECTED ENDPOINTS (User Bookings) ==========
+  
+  createBooking: (data) => apiClient.post("/tours/bookings", data),
+  
+  getUserBookings: (params) => apiClient.get("/tours/my-bookings", { params }),
+  
+  // ========== ADMIN ENDPOINTS ==========
+  
+  // Tour Categories Admin
+  createCategory: (data) => apiClient.post("/tours/categories", data),
+  
+  updateCategory: (id, data) => apiClient.put(`/tours/categories/${id}`, data),
+  
+  deleteCategory: (id) => apiClient.delete(`/tours/categories/${id}`),
+  
+  // Tour Packages Admin
+  createPackage: (data) => apiClient.post("/tours/packages", data),
+  
+  updatePackage: (id, data) => apiClient.put(`/tours/packages/${id}`, data),
+  
+  deletePackage: (id) => apiClient.delete(`/tours/packages/${id}`),
+  
+  togglePackageActive: (id) => 
+    apiClient.put(`/tours/packages/${id}/toggle-active`),
+  
+  togglePackageFeatured: (id) => 
+    apiClient.put(`/tours/packages/${id}/toggle-featured`),
+  
+  // Tour Departures Admin
+  createDeparture: (data) => apiClient.post("/tours/departures", data),
+  
+  // Tour Stats & Analytics
+  getTourStats: () => apiClient.get("/tours/stats"),
+  
+  // Booking Admin
+  updateBookingStatus: (id, data) => 
+    apiClient.put(`/tours/bookings/${id}/status`, data),
+};
+
 export const dashboardApi = {
   getStats: () => apiClient.get("/dashboard/stats"),
 
@@ -140,6 +208,7 @@ export const dashboardApi = {
   getApplicationStats: () => apiClient.get("/dashboard/payment-stats"),
 
   getSystemHealth: () => apiClient.get("/dashboard/system-health"),
+    getTourDashboardStats: () => apiClient.get("/tours/stats"),
 };
 
 // -------------------- BLOGS API --------------------

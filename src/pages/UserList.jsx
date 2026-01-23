@@ -169,7 +169,7 @@ const UserList = () => {
     );
 
   return (
-    <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8 ">
+    <div className="w-full mx-auto p-4 md:p-8 space-y-8 ">
       {/* --- Section 1: Header --- */}
       <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2">

@@ -33,6 +33,16 @@ import TicketForm from "../components/forms/TicketForm";
 import RoleForm from "../components/forms/RoleForm";
 import ProfileList from "../components/profiles/ProfileList";
 
+// Tour Management Pages
+import TourPackageList from "../pages/TourPackageList";
+import TourCategoryList from "../pages/TourCategoryList";
+import TourDashboard from "../pages/TourDashboard";
+import TourBookingList from "../components/tours/TourBookingList";
+import TourPackageForm from "../components/tours/TourPackageForm";
+import TourCategoryForm from "../components/tours/TourCategoryForm";
+// Import RoleProtectedRoute for role-based access
+import RoleProtectedRoute from "../components/RoleProtectedRoute";
+
 const router = createBrowserRouter(
   createRoutesFromElements(
     <>
@@ -48,48 +58,107 @@ const router = createBrowserRouter(
           </ProtectedRoute>
         }
       >
+        {/* Main Dashboard */}
         <Route path="dashboard" element={<Dashboard />} />
+        
         {/* User Management */}
         <Route path="manage-users" element={<UserList />} />
         <Route path="add-user" element={<UserForm />} />
         <Route path="edit-user/:id" element={<UserForm />} />
         <Route path="manage-profiles" element={<ProfileList />} />
 
-        {/* 2. Use AddProfilePage (the wrapper) for adding new profiles */}
+        {/* Profile Management */}
         <Route path="add-profile" element={<AddProfilePage />} />
-
-        {/* 3. This stays as is, or use a similar Edit wrapper if needed */}
         <Route path="edit-profile/:studentId" element={<ProfileForm />} />
+        
         {/* Blog Management */}
         <Route path="addblogs" element={<BlogForm />} />
         <Route path="manage-blogs" element={<BlogList />} />
         <Route path="edit-blog/:slug" element={<BlogForm />} />
-        {/* Package Management */}
+        
+        {/* Package Management (Membership Plans) */}
         <Route path="manage-packages" element={<PackageList />} />
         <Route path="add-package" element={<PackageForm />} />
         <Route path="edit-package/:id" element={<PackageForm />} />
+        
         {/* Payment Management */}
         <Route path="manage-payments" element={<PaymentList />} />
         <Route path="add-payment" element={<PaymentForm />} />
         <Route path="edit-payment/:id" element={<PaymentForm />} />
+        
         {/* Ticket Management */}
         <Route path="manage-tickets" element={<TicketList />} />
         <Route path="add-ticket" element={<TicketForm />} />
         <Route path="edit-ticket/:id" element={<TicketForm />} />
+        
         {/* Role Management */}
         <Route path="manage-roles" element={<RoleList />} />
         <Route path="add-role" element={<RoleForm />} />
         <Route path="edit-role/:id" element={<RoleForm />} />
+        
         {/* Audit Logs */}
         <Route path="audit-logs" element={<AuditLogsList />} />
+
+        {/* ========================= */}
+        {/* TOUR MANAGEMENT ROUTES */}
+        {/* ========================= */}
+        
+        {/* Tour Dashboard */}
+        <Route path="tour-dashboard" element={
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <TourDashboard />
+          </RoleProtectedRoute>
+        } />
+        
+        {/* Tour Packages */}
+        <Route path="tour-packages" element={
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <TourPackageList />
+          </RoleProtectedRoute>
+        } />
+        <Route path="tour-packages/create" element={
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <TourPackageForm />
+          </RoleProtectedRoute>
+        } />
+        <Route path="tour-packages/:id" element={
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <TourPackageForm />
+          </RoleProtectedRoute>
+        } />
+        
+        {/* Tour Categories */}
+        <Route path="tour-categories" element={
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <TourCategoryList />
+          </RoleProtectedRoute>
+        } />
+        <Route path="tour-categories/create" element={
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <TourCategoryForm />
+          </RoleProtectedRoute>
+        } />
+        <Route path="tour-categories/:id" element={
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <TourCategoryForm />
+          </RoleProtectedRoute>
+        } />
+        
+        {/* Tour Bookings */}
+        <Route path="tour-bookings" element={
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <TourBookingList />
+          </RoleProtectedRoute>
+        } />
+
         {/* Settings */}
         <Route path="settings" element={<SettingsEdit />} />
       </Route>
 
       {/* Fallback */}
       <Route path="*" element={<NotFound />} />
-    </>
-  )
+    </>,
+  ),
 );
 
 const AppRoutes = () => {

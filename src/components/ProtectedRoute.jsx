@@ -1,36 +1,25 @@
-import { Navigate, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import React from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
 const ProtectedRoute = ({ children }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(null);
+  const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
-  useEffect(() => {
-    // Check if token exists and is valid
-    const token = localStorage.getItem("admin_sysctsInc_token");
-    
-    // Simple validation - you might want to add JWT validation here
-    if (token && token.length > 10) { // Basic check for token length
-      setIsAuthenticated(true);
-    } else {
-      setIsAuthenticated(false);
-      // Clear any invalid token
-      localStorage.removeItem("admin_sysctsInc_token");
-    }
-  }, [location.pathname]); // Re-check when route changes
-
-  // Show loading while checking authentication
-  if (isAuthenticated === null) {
+  if (loading) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-600"></div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
       </div>
     );
   }
 
   if (!isAuthenticated) {
-    // Store the attempted URL to redirect back after login
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    // Redirect to login page with return url
+    return <Navigate to="/" state={{ from: location }} replace />;
   }
 
   return children;

@@ -8,8 +8,10 @@ import MobileBottomNav from "../components/MobileBottomNav";
 import { dashboardApi, ticketsApi } from "../lib/api-client";
 import { useTheme } from "../contexts/ThemeContext"; // 1. Import the hook
 import { Bell, LogOut, Settings, Menu, Sun, Moon } from "lucide-react"; // 2. Import Icons
-
+import { useAuth } from "../contexts/AuthContext";
 const AdminLayout = () => {
+  const { logout } = useAuth();
+
   const { isDarkMode, toggleTheme } = useTheme(); // 3. Use the hook
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -52,8 +54,7 @@ const AdminLayout = () => {
   }, []);
 
   const handleLogout = () => {
-    localStorage.clear();
-    navigate("/");
+    logout();
   };
 
   const getPageTitle = () => {

@@ -5,18 +5,19 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { 
   X, ExternalLink, LogOut, LayoutDashboard, Users, 
   UserCircle, FileText, Package, CreditCard, 
-  Ticket, ShieldCheck, History, PlusCircle 
+  Ticket, ShieldCheck, History, PlusCircle ,Layers,CalendarCheck
 } from "lucide-react";
-
+import { useAuth } from "../contexts/AuthContext";
 const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
+  const { logout } = useAuth();
+
   const location = useLocation();
   const navigate = useNavigate();
 
   const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
-    localStorage.clear();
-    navigate("/");
+  LogOut()
     onClose();
   };
 
@@ -45,7 +46,32 @@ const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
         { name: "Roles & Permissions", path: "/manage-roles", icon: <ShieldCheck size={20} /> },
         { name: "Audit Logs", path: "/audit-logs", icon: <History size={20} /> },
       ],
-    }
+    },
+    {
+  label: "Tour Management",
+  items: [
+    {
+      name: "Tour Dashboard",
+      path: "/tour-dashboard",
+      icon: <LayoutDashboard size={20} />,
+    },
+    {
+      name: "Tour Packages",
+      path: "/tour-packages",
+      icon: <Package size={20} />,
+    },
+    {
+      name: "Tour Categories",
+      path: "/tour-categories",
+      icon: <Layers size={20} />,
+    },
+    {
+      name: "Tour Bookings",
+      path: "/tour-bookings",
+      icon: <CalendarCheck size={20} />,
+    },
+  ],
+},
   ];
 
   return (

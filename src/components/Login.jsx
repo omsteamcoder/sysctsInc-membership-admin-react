@@ -2,34 +2,21 @@
 
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-
+import { useAuth } from "../contexts/AuthContext";
 const Login = () => {
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    setIsLoading(true);
-
     try {
-      const res = await axios.post(`${API_BASE_URL}/auth/login`, {
-        email,
-        password,
-      });
-
-      localStorage.setItem("admin_sysctsInc_token", res.data.token);
+      await login(email, password);
       navigate("/dashboard", { replace: true });
     } catch (err) {
-      console.error(err);
-      setError(err.response?.data?.message || "Invalid email or password.");
-    } finally {
-      setIsLoading(false);
+      setError("Invalid email or password");
     }
   };
 
