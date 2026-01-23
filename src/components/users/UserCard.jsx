@@ -1,170 +1,152 @@
-import React, { useState } from 'react';
-import { usersApi } from '../../lib/api-client'; // Updated path
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  Shield, Trash2, Ban, UserCheck, History, Edit3, Mail, Phone,
+  CreditCard, Hash, MapPin, CheckCircle2, XCircle, Loader2, MoreHorizontal
+} from "lucide-react";
+import { usersApi } from "../../lib/api-client";
+import { toast } from "react-hot-toast";
 
-const UserCard = ({ user, roles, onAssignRole, onRefresh }) => {
-  const [showRoleDropdown, setShowRoleDropdown] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [isEnabling, setIsEnabling] = useState(false);
+const InfoItem = ({ icon: Icon, label, value, highlight = false }) => {
+  if (!value) return null;
+  return (
+    <div className="flex flex-col gap-1 min-w-0">
+      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+        <Icon size={10} /> {label}
+      </span>
+      <span
+        className={`text-sm font-semibold truncate ${
+          highlight ? "text-indigo-600 dark:text-indigo-400" : "text-gray-700 dark:text-gray-300"
+        }`}
+      >
+        {value}
+      </span>
+    </div>
+  );
+};
 
-  const handleRoleChange = async (roleId) => {
-    await onAssignRole(user.id, roleId);
-    setShowRoleDropdown(false);
-  };
+const UserCard = ({ user, isSelf, onRefresh }) => {
+  const [actionLoading, setActionLoading] = useState(false);
 
-  const handleToggleLegacy = async () => {
+  const handleStatusToggle = async () => {
+    if (isSelf) return;
+    const action = user.can_login ? "disable" : "enable";
+    if (!window.confirm(`Are you sure you want to ${action} ${user.name}'s access?`)) return;
+
     try {
-      await usersApi.update(user.id, { 
-        legacy_user_flag: !user.legacy_user_flag 
-      });
-      onRefresh();
-    } catch (error) {
-      console.error('Failed to toggle legacy flag:', error);
-    }
-  };
-
-  const handleEnableUser = async () => {
-    try {
-      setIsEnabling(true);
-      const result = await usersApi.enableUser(user.id);
-      alert(`User enabled! ${result.temporaryPassword ? `Temporary password: ${result.temporaryPassword}` : ''}`);
-      onRefresh();
-    } catch (error) {
-      console.error('Failed to enable user:', error);
-    } finally {
-      setIsEnabling(false);
-    }
-  };
-
-  const handleDisableUser = async () => {
-    if (window.confirm('Are you sure you want to disable this user?')) {
-      try {
+      setActionLoading(true);
+      if (user.can_login) {
         await usersApi.disableUser(user.id);
-        onRefresh();
-      } catch (error) {
-        console.error('Failed to disable user:', error);
+        toast.success("Account suspended");
+      } else {
+        await usersApi.enableUser(user.id, "Temp123!");
+        toast.success("Account activated");
       }
+      onRefresh();
+    } catch (err) {
+      toast.error("Status update failed");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (isSelf || !window.confirm(`Permanently delete ${user.name}? This cannot be undone.`)) return;
+    
+    try {
+      setActionLoading(true);
+      await usersApi.delete(user.id);
+      toast.success("User removed successfully");
+      onRefresh();
+    } catch (err) {
+      toast.error("Deletion failed");
+    } finally {
+      setActionLoading(false);
     }
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
-      <div className="flex items-start justify-between mb-3">
-        <div>
-          <h3 className="text-lg font-semibold text-gray-800">
-            {user.full_name}
-            {user.legacy_user_flag && (
-              <span className="ml-2 px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded-full">
-                Legacy
-              </span>
-            )}
-          </h3>
-          <div className="flex items-center space-x-2 mt-1">
-            <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-              user.role_name === 'admin' ? 'bg-purple-100 text-purple-800' :
-              user.role_name === 'ticket_handler' ? 'bg-blue-100 text-blue-800' :
-              user.role_name === 'user' ? 'bg-green-100 text-green-800' :
-              user.role_name === 'old_user' ? 'bg-orange-100 text-orange-800' :
-              'bg-gray-100 text-gray-800'
-            }`}>
-              {user.role_name}
-            </span>
-            {!user.can_login && (
-              <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-full">
-                Disabled
-              </span>
-            )}
-          </div>
+    <div className={`group relative bg-white dark:bg-gray-900 rounded-3xl p-6 border-2 transition-all duration-300 hover:shadow-2xl hover:shadow-indigo-500/5 ${
+      isSelf ? "border-indigo-500 shadow-lg shadow-indigo-100 dark:shadow-none" : "border-transparent shadow-sm hover:border-indigo-100 dark:hover:border-indigo-900/50"
+    }`}>
+      
+      {/* Self Badge */}
+      {isSelf && (
+        <div className="absolute -top-3 left-6 px-3 py-1 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-lg">
+          You
         </div>
-        
-        <div className="relative">
-          <button
-            onClick={() => setShowRoleDropdown(!showRoleDropdown)}
-            className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-md"
-          >
-            Change Role
-          </button>
-          
-          {showRoleDropdown && (
-            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10 border">
-              {roles.map(role => (
-                <button
-                  key={role.id}
-                  onClick={() => handleRoleChange(role.id)}
-                  className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
-                >
-                  {role.name}
-                </button>
-              ))}
+      )}
+
+      {/* Header Section */}
+      <div className="flex justify-between items-start mb-6">
+        <div className="flex items-center gap-4">
+          <div className="relative">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-2xl shadow-inner group-hover:scale-105 transition-transform">
+              {user.name?.charAt(0)}
             </div>
-          )}
+            <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-4 border-white dark:border-gray-900 ${user.can_login ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-bold text-lg text-gray-900 dark:text-white leading-tight truncate">
+              {user.name}
+            </h3>
+            <div className="flex flex-wrap gap-1.5 mt-1.5">
+              <span className="text-[10px] bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">
+                {user.role_name || "Member"}
+              </span>
+              {user.legacy_user_flag && (
+                <span className="text-[10px] bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">
+                  Legacy
+                </span>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="space-y-2 text-sm text-gray-600">
-        <div className="flex items-center">
-          <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-          </svg>
-          {user.email}
-        </div>
-        
-        {user.mobile && (
-          <div className="flex items-center">
-            <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-            </svg>
-            {user.mobile}
-          </div>
-        )}
-        
-        <div className="flex items-center">
-          <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-          </svg>
-          Joined {new Date(user.created_at).toLocaleDateString()}
-        </div>
-        
-        {user.last_login_at && (
-          <div className="flex items-center">
-            <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-            </svg>
-            Last login: {new Date(user.last_login_at).toLocaleDateString()}
-          </div>
-        )}
+      {/* Info Grid */}
+      <div className="grid grid-cols-2 gap-y-4 gap-x-2 mb-6">
+        <InfoItem icon={Mail} label="Email" value={user.email} />
+        <InfoItem icon={Phone} label="Mobile" value={user.mobile} />
+        <InfoItem icon={CreditCard} label="PAN" value={user.pan_number} />
+        <InfoItem icon={Hash} label="ID No" value={user.individual_no} />
+        <InfoItem icon={History} label="Usage" value={user.login_count > 0 ? `${user.login_count} logins` : null} />
+        <InfoItem icon={MapPin} label="Source" value={user.registration_source} />
       </div>
 
-      <div className="mt-4 pt-4 border-t border-gray-100">
-        <div className="flex space-x-2">
-          <button
-            onClick={handleToggleLegacy}
-            className={`px-3 py-1 text-sm rounded-md ${
-              user.legacy_user_flag 
-                ? 'bg-orange-100 text-orange-800 hover:bg-orange-200' 
-                : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
-            }`}
-          >
-            {user.legacy_user_flag ? 'Remove Legacy' : 'Mark as Legacy'}
-          </button>
-          
-          {user.can_login ? (
+      {/* Action Footer */}
+      <div className="flex items-center gap-2 pt-4 border-t border-gray-50 dark:border-gray-800">
+        <Link
+          to={`/edit-user/${user.id}`}
+          className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-gray-50 dark:bg-gray-800 hover:bg-indigo-600 hover:text-white text-gray-600 dark:text-gray-400 rounded-xl text-xs font-bold transition-all"
+        >
+          <Edit3 size={14} /> Edit
+        </Link>
+
+        {!isSelf && (
+          <>
             <button
-              onClick={handleDisableUser}
-              className="px-3 py-1 text-sm bg-red-100 text-red-800 hover:bg-red-200 rounded-md"
+              onClick={handleStatusToggle}
+              disabled={actionLoading}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                user.can_login
+                  ? "text-rose-600 bg-rose-50 hover:bg-rose-600 hover:text-white"
+                  : "text-emerald-600 bg-emerald-50 hover:bg-emerald-600 hover:text-white"
+              }`}
             >
-              Disable Login
+              {actionLoading ? <Loader2 size={14} className="animate-spin" /> : user.can_login ? <Ban size={14} /> : <UserCheck size={14} />}
+              <span className="hidden sm:inline">{user.can_login ? "Suspend" : "Activate"}</span>
             </button>
-          ) : (
             <button
-              onClick={handleEnableUser}
-              disabled={isEnabling}
-              className="px-3 py-1 text-sm bg-green-100 text-green-800 hover:bg-green-200 rounded-md disabled:opacity-50"
+              onClick={handleDelete}
+              disabled={actionLoading}
+              className="p-2.5 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+              title="Delete User"
             >
-              {isEnabling ? 'Enabling...' : 'Enable Login'}
+              <Trash2 size={16} />
             </button>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </div>
   );

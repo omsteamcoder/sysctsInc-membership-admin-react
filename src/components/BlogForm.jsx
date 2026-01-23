@@ -1,7 +1,7 @@
 import { TinyMCE } from "oms-custom-tinymce/react";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { blogsApi } from "../lib/api/blogs";
+import { blogsApi } from "../lib/api-client";
 import {
   Save,
   ArrowLeft,
@@ -47,7 +47,9 @@ export function BlogForm() {
   });
   const isDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const [editorTheme, setEditorTheme] = useState(
-    window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light",
   );
 
   const [keywordInput, setKeywordInput] = useState("");
@@ -204,7 +206,7 @@ export function BlogForm() {
       }
     } catch (err) {
       setError(
-        err.response?.data?.message || err.message || "Failed to save blog"
+        err.response?.data?.message || err.message || "Failed to save blog",
       );
       console.error("Error saving blog:", err);
     } finally {
@@ -295,54 +297,33 @@ export function BlogForm() {
       </div>
     );
   }
-
-  return (
-    <div className="max-w-7xl mx-auto mb-6">
+return (
+    <div className="max-w-7xl mx-auto mb-6 px-4 sm:px-0">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate("/manage-blogs")}
-            className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
             title="Back to blogs"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-300" />
+            <ArrowLeft className="w-5 h-5 text-gray-600 dark:text-gray-300" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-100">
-              {slug && slug !== "new"
-                ? "Edit Blog Post"
-                : "Create New Blog Post"}
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+              {slug && slug !== "new" ? "Edit Blog Post" : "Create New Blog Post"}
             </h1>
-            <p className="text-gray-400">
-              {slug && slug !== "new"
-                ? "Update your blog post content"
-                : "Write and publish a new blog post"}
+            <p className="text-gray-500 dark:text-gray-400">
+              {slug && slug !== "new" ? "Update your blog post content" : "Write and publish a new blog post"}
             </p>
           </div>
         </div>
 
-        {/* Editor Actions */}
         <div className="flex gap-2">
-          {/* <button
-            type="button"
-            onClick={toggleMobileView}
-            className="px-3 py-2 bg-gray-700 text-gray-200 rounded-lg hover:bg-gray-600 transition-colors flex items-center gap-2 text-sm"
-            title={
-              isMobileView ? "Switch to desktop view" : "Switch to mobile view"
-            }
-          >
-            {isMobileView ? (
-              <Monitor className="w-4 h-4" />
-            ) : (
-              <Smartphone className="w-4 h-4" />
-            )}
-            {isMobileView ? "Desktop" : "Mobile"}
-          </button> */}
           <button
             type="button"
             onClick={clearEditor}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm"
+            className="px-4 py-2 bg-rose-50 dark:bg-red-900/20 text-rose-600 dark:text-red-400 rounded-xl hover:bg-rose-100 dark:hover:bg-red-900/40 transition-all text-xs font-black uppercase tracking-widest"
           >
             Clear Content
           </button>
@@ -351,14 +332,14 @@ export function BlogForm() {
 
       {/* Alerts */}
       {error && (
-        <div className="bg-red-900/50 border border-red-700 text-red-200 px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
+        <div className="bg-red-50 dark:bg-red-900/50 border border-red-200 dark:border-red-700 text-red-600 dark:text-red-200 px-4 py-3 rounded-xl mb-6 flex items-center gap-2">
           <AlertCircle className="w-5 h-5" />
           {error}
         </div>
       )}
 
       {success && (
-        <div className="bg-green-900/50 border border-green-700 text-green-200 px-4 py-3 rounded-lg mb-6 flex items-center gap-2">
+        <div className="bg-emerald-50 dark:bg-green-900/50 border border-emerald-200 dark:border-green-700 text-emerald-600 dark:text-green-200 px-4 py-3 rounded-xl mb-6 flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5" />
           {success}
         </div>
@@ -366,140 +347,118 @@ export function BlogForm() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Information */}
-        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-          <h2 className="text-lg font-semibold text-gray-100 mb-4">
-            Basic Information
-          </h2>
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-6">Basic Information</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-1">
-                Title *
-              </label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-1">
+              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">Title *</label>
               <input
                 required
                 type="text"
                 value={formData.title}
                 onChange={(e) => handleInputChange("title", e.target.value)}
                 placeholder="Enter blog title"
-                className="w-full border border-gray-600 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                className="w-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl px-4 py-3 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-1">
-                Slug
-              </label>
+            <div className="space-y-1">
+              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">Slug</label>
               <input
                 type="text"
                 value={formData.slug}
                 onChange={(e) => handleSlugChange(e.target.value)}
                 placeholder="blog-post-url"
-                className="w-full border border-gray-600 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                className="w-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl px-4 py-3 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-1">
-                Author
-              </label>
+            <div className="space-y-1">
+              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">Author</label>
               <input
                 type="text"
                 value={formData.author}
                 onChange={(e) => handleInputChange("author", e.target.value)}
-                className="w-full border border-gray-600 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
                 placeholder="Author name"
+                className="w-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl px-4 py-3 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-1">
-                Category
-              </label>
+            <div className="space-y-1">
+              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">Category</label>
               <input
                 type="text"
                 value={formData.category}
                 onChange={(e) => handleInputChange("category", e.target.value)}
-                className="w-full border border-gray-600 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                placeholder="e.g., Technology, Education"
+                placeholder="e.g., Technology"
+                className="w-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl px-4 py-3 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-1">
-                Date
-              </label>
+            <div className="space-y-1">
+              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">Date</label>
               <input
                 type="date"
                 value={formData.date}
                 onChange={(e) => handleInputChange("date", e.target.value)}
-                className="w-full border border-gray-600 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                className="w-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl px-4 py-3 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-1">
-                Read Time
-              </label>
+            <div className="space-y-1">
+              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">Read Time</label>
               <input
                 type="text"
                 value={formData.readTime}
                 onChange={(e) => handleInputChange("readTime", e.target.value)}
-                className="w-full border border-gray-600 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
                 placeholder="e.g., 5 min read"
+                className="w-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl px-4 py-3 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
               />
             </div>
           </div>
 
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-200 mb-1">
-              Excerpt
-            </label>
+          <div className="mt-6 space-y-1">
+            <label className="text-xs font-black text-gray-400 uppercase tracking-widest">Excerpt</label>
             <textarea
               value={formData.excerpt}
               onChange={(e) => handleInputChange("excerpt", e.target.value)}
               rows={3}
-              className="w-full border border-gray-600 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
               placeholder="Brief description of the blog post"
+              className="w-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl px-4 py-3 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
             />
           </div>
 
-          <div className="mt-4 flex items-center gap-2">
+          <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-100 dark:border-gray-800 flex items-center gap-3">
             <input
               type="checkbox"
               id="featured"
               checked={formData.featured}
               onChange={(e) => handleInputChange("featured", e.target.checked)}
-              className="rounded border-gray-600 bg-gray-700 text-green-600 focus:ring-green-500"
+              className="w-5 h-5 rounded border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-teal-600 focus:ring-teal-500"
             />
-            <label
-              htmlFor="featured"
-              className="text-sm font-medium text-gray-200"
-            >
+            <label htmlFor="featured" className="text-sm font-bold text-gray-700 dark:text-gray-200 cursor-pointer">
               Mark as featured post
             </label>
           </div>
         </div>
 
         {/* Featured Image */}
-        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-          <h2 className="text-lg font-semibold text-gray-100 mb-4">
-            Featured Image
-          </h2>
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-6">Featured Image</h2>
 
-          <div className="flex flex-col md:flex-row gap-6">
+          <div className="flex flex-col md:flex-row gap-8">
             {imagePreview && (
-              <div className="relative">
+              <div className="relative group self-start">
                 <img
                   src={imagePreview}
                   alt="Preview"
-                  className="w-64 h-48 object-cover rounded-lg border border-gray-600"
+                  className="w-64 h-48 object-cover rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md"
                 />
                 <button
                   type="button"
                   onClick={removeImage}
-                  className="absolute -top-2 -right-2 bg-red-500 text-white p-1 rounded-full hover:bg-red-600 transition-colors"
-                  title="Remove image"
+                  className="absolute -top-3 -right-3 bg-rose-500 text-white p-2 rounded-full hover:bg-rose-600 transition-all shadow-lg active:scale-90"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -507,10 +466,7 @@ export function BlogForm() {
             )}
 
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-200 mb-2">
-                Upload Image
-              </label>
-              <div className="border-2 border-dashed border-gray-600 rounded-lg p-6 text-center hover:border-gray-500 transition-colors">
+              <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-8 text-center hover:border-teal-500 dark:hover:border-teal-400 transition-all group bg-gray-50 dark:bg-gray-800/30">
                 <input
                   type="file"
                   accept="image/*"
@@ -518,78 +474,47 @@ export function BlogForm() {
                   className="hidden"
                   id="image-upload"
                 />
-                <label
-                  htmlFor="image-upload"
-                  className="cursor-pointer flex flex-col items-center gap-2"
-                >
-                  <Upload className="w-8 h-8 text-gray-400" />
-                  <span className="text-sm text-gray-400">
-                    Click to upload or drag and drop
-                  </span>
-                  <span className="text-xs text-gray-500">
-                    PNG, JPG, GIF up to 10MB
-                  </span>
+                <label htmlFor="image-upload" className="cursor-pointer flex flex-col items-center gap-3">
+                  <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm text-gray-400 group-hover:text-teal-500 transition-colors">
+                    <Upload className="w-8 h-8" />
+                  </div>
+                  <span className="text-sm font-bold text-gray-700 dark:text-gray-300">Click to upload or drag and drop</span>
+                  <span className="text-xs text-gray-400">PNG, JPG up to 10MB</span>
                 </label>
               </div>
             </div>
           </div>
         </div>
 
-        {/* TinyMCE Editor */}
-        <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-          <div className="flex items-center justify-between p-6 pb-4">
-            <h2 className="text-lg font-semibold text-gray-100">
-              Content {isMobileView && "(Mobile View)"}
-            </h2>
-            <div className="flex items-center gap-2 text-sm text-gray-400">
-              <div
-                className={`w-2 h-2 rounded-full ${
-                  isMobileView ? "bg-green-500" : "bg-blue-500"
-                }`}
-              ></div>
-              {isMobileView ? "Mobile Optimized" : "Desktop View"}
+        {/* Editor */}
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden shadow-sm">
+          <div className="flex items-center justify-between p-6">
+            <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">Content</h2>
+            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400">
+               <div className="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></div>
+               Live Editor
             </div>
-            {/* <button
-              type="button"
-              onClick={toggleEditorTheme}
-              className="px-3 py-2 bg-gray-700 text-gray-200 rounded-lg hover:bg-gray-600 transition-colors flex items-center gap-2 text-sm"
-            >
-              {editorTheme === "dark" ? "Light Mode" : "Dark Mode"}
-            </button> */}
           </div>
-          <div className="border-t border-gray-700">
+          <div className="border-t border-gray-50 dark:border-gray-800">
             <TinyMCE
               value={formData.content}
               onEditorChange={handleEditorChange}
               themeSwitch
               init={{
-                paste_data_images: false, // prevent base64 paste
+                baseUrl: "/assets/tinymce",
+                paste_data_images: false,
                 automatic_uploads: true,
-
                 images_upload_handler: async (blobInfo) => {
                   const fd = new FormData();
                   fd.append("file", blobInfo.blob());
-
-                  const res = await fetch(
-                    `${import.meta.env.VITE_API_BASE_URL}/upload/document`,
-                    {
-                      method: "POST",
-                      headers: {
-                        Authorization: `Bearer ${
-                          localStorage.getItem("admin_acf_token") || ""
-                        }`,
-                      },
-                      body: fd,
-                    }
-                  );
-
+                  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/upload/document`, {
+                    method: "POST",
+                    headers: { Authorization: `Bearer ${localStorage.getItem("admin_sysctsInc_token") || ""}` },
+                    body: fd,
+                  });
                   if (!res.ok) throw new Error("Upload failed");
-
                   const data = await res.json();
-
-                  return data.url.startsWith("http")
-                    ? data.url
-                    : `${import.meta.env.VITE_API_IMG_URL}${data.url}`;
+                  return data.url.startsWith("http") ? data.url : `${import.meta.env.VITE_API_IMG_URL}${data.url}`;
                 },
               }}
             />
@@ -597,84 +522,58 @@ export function BlogForm() {
         </div>
 
         {/* SEO Settings */}
-        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-          <h2 className="text-lg font-semibold text-gray-100 mb-4">
-            SEO Settings
-          </h2>
-
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-1">
-                Meta Title
-              </label>
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-6">SEO Settings</h2>
+          <div className="space-y-6">
+            <div className="space-y-1">
+              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">Meta Title</label>
               <input
                 type="text"
                 value={formData.metaTitle}
-                onChange={(e) => {
-                  setIsMetaTitleManual(true);
-                  handleInputChange("metaTitle", e.target.value);
-                }}
-                className="w-full border border-gray-600 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                placeholder="SEO title for search engines"
+                onChange={(e) => { setIsMetaTitleManual(true); handleInputChange("metaTitle", e.target.value); }}
+                placeholder="SEO title"
+                className="w-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl px-4 py-3 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-1">
-                Meta Description
-              </label>
+            <div className="space-y-1">
+              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">Meta Description</label>
               <textarea
                 value={formData.metaDescription}
-                onChange={(e) => {
-                  setIsMetaDescriptionManual(true);
-                  handleInputChange("metaDescription", e.target.value);
-                }}
+                onChange={(e) => { setIsMetaDescriptionManual(true); handleInputChange("metaDescription", e.target.value); }}
                 rows={3}
-                className="w-full border border-gray-600 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                placeholder="SEO description for search engines"
+                placeholder="SEO description"
+                className="w-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl px-4 py-3 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-1">
-                Meta Keywords
-              </label>
-              <div className="space-y-2">
+            <div className="space-y-1">
+              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">Meta Keywords</label>
+              <div className="space-y-3">
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={keywordInput}
                     onChange={(e) => setKeywordInput(e.target.value)}
-                    onKeyPress={(e) =>
-                      e.key === "Enter" && (e.preventDefault(), addKeyword())
-                    }
-                    className="flex-1 border border-gray-600 bg-gray-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                    onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addKeyword())}
+                    className="flex-1 border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl px-4 py-3 focus:ring-2 focus:ring-teal-500 outline-none transition-all"
                     placeholder="Add keyword and press Enter"
                   />
                   <button
                     type="button"
                     onClick={addKeyword}
-                    className="bg-green-700 text-gray-200 px-4 py-2 rounded-lg hover:bg-green-600 transition-colors"
+                    className="bg-gray-900 dark:bg-teal-600 text-white px-6 rounded-xl hover:bg-gray-800 dark:hover:bg-teal-500 transition-all font-bold text-sm"
                   >
                     Add
                   </button>
                 </div>
-
                 {formData.metaKeywords.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {formData.metaKeywords.map((keyword, index) => (
-                      <span
-                        key={index}
-                        className="bg-green-800 text-green-100 px-3 py-1 rounded-full text-sm flex items-center gap-1"
-                      >
+                      <span key={index} className="bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 border border-teal-100 dark:border-teal-900/30">
                         {keyword}
-                        <button
-                          type="button"
-                          onClick={() => removeKeyword(keyword)}
-                          className="hover:text-green-300 transition-colors"
-                          title="Remove keyword"
-                        >
-                          <X className="w-3 h-3" />
+                        <button type="button" onClick={() => removeKeyword(keyword)} className="hover:text-rose-500 transition-colors">
+                          <X className="w-3.5 h-3.5" />
                         </button>
                       </span>
                     ))}
@@ -685,30 +584,22 @@ export function BlogForm() {
           </div>
         </div>
 
-        {/* Submit Button */}
-        <div className="flex justify-end gap-3">
+        {/* Submit Footer */}
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4">
           <button
             type="button"
             onClick={() => navigate("/manage-blogs")}
-            className="px-6 py-2 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors"
+            className="px-8 py-3 text-gray-500 dark:text-gray-400 font-bold hover:text-gray-900 dark:hover:text-white transition-colors uppercase text-xs tracking-widest"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-teal-600 hover:bg-teal-700 text-white px-10 py-3 rounded-2xl font-black shadow-lg shadow-teal-100 dark:shadow-none transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
           >
-            {saving ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Save className="w-4 h-4" />
-            )}
-            {saving
-              ? "Saving..."
-              : slug && slug !== "new"
-              ? "Update Blog"
-              : "Create Blog"}
+            {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
+            {saving ? "Processing..." : slug && slug !== "new" ? "Update Identity" : "Publish Post"}
           </button>
         </div>
       </form>

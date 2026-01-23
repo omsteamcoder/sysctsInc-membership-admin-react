@@ -91,7 +91,7 @@ const SettingsEdit = () => {
     try {
       const response = await axios.get(`${API_BASE_URL}/api/settings`,{
   headers: {
-    Authorization: `Bearer ${localStorage.getItem("admin_acf_token")}`
+    Authorization: `Bearer ${localStorage.getItem("admin_sysctsInc_token")}`
   }
 });
       if (response.data.settings) {
@@ -189,7 +189,7 @@ const SettingsEdit = () => {
     try {
       await axios.put(`${API_BASE_URL}/api/settings`,settings, {
   headers: {
-    Authorization: `Bearer ${localStorage.getItem("admin_acf_token")}`
+    Authorization: `Bearer ${localStorage.getItem("admin_sysctsInc_token")}`
   }
 });
       setIsSubmitting(false);

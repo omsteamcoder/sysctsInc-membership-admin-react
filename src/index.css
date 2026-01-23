@@ -1,8 +1,21 @@
 @import "tailwindcss";
 
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+}
 
+/* Specific v4 configuration for selector-based dark mode */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui;
+}
 
-
+/* Add this to enable class-based dark mode in v4 */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Custom animations */
 @keyframes fade-in {
@@ -75,7 +88,6 @@ body.lightbox-active .chat-button,
 body.lightbox-active .floating-nav {
   display: none !important;
 }
-
 
 /* TinyMCE — always keep toolbar horizontal */
 /* .tox-toolbar__primary {

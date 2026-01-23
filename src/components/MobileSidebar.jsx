@@ -1,131 +1,51 @@
-// components/MobileSidebar.jsx
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { 
+  X, ExternalLink, LogOut, LayoutDashboard, Users, 
+  UserCircle, FileText, Package, CreditCard, 
+  Ticket, ShieldCheck, History, PlusCircle 
+} from "lucide-react";
 
 const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isActive = (path) => {
-    return location.pathname.startsWith(path);
-  };
+  const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
-    localStorage.removeItem("admin_acf_token");
+    localStorage.clear();
     navigate("/");
     onClose();
   };
 
-  const navItems = [
+  const navGroups = [
     {
-      title: "Content Management",
-      icon: "M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z",
+      label: "Management",
       items: [
-        {
-          name: "Dashboard",
-          path: "/dashboard",
-          icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
-          badge: null,
-        },
-        {
-          name: "Users",
-          path: "/manage-users",
-          icon: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z",
-          badge: badgeCounts.users,
-        },
-        {
-          name: "Profiles",
-          path: "/manage-profiles",
-          icon: "M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z M15.5 12.5l-3 3 M8.5 12.5l3 3",
-          badge: badgeCounts.studentProfiles,
-        },
-        {
-          name: "Courses",
-          path: "/manage-courses",
-          icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
-          badge: badgeCounts.courses,
-        },
-        {
-          name: "Test Management",
-          path: "/tests",
-          icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
-          badge: badgeCounts.tests,
-        },
-        {
-          name: "Centers",
-          path: "/manage-centers",
-          icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4",
-          badge: badgeCounts.centers,
-        },
-        {
-          name: "Blogs",
-          path: "/manage-blogs",
-          icon: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",
-          badge: badgeCounts.blogs,
-        },
-        {
-          name: "Careers",
-          path: "/manage-careers",
-          icon: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
-          badge: badgeCounts.careers,
-        },
-        {
-          name: "Job Applications",
-          path: "/manage-career-application",
-          icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
-          badge: badgeCounts.applications,
-        },
-        {
-          name: "Applications Leads",
-          path: "/manage-application-leads",
-          icon: "M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
-          badge: badgeCounts.leads,
-        },
+        { name: "Dashboard", path: "/dashboard", icon: <LayoutDashboard size={20} /> },
+        { name: "Users", path: "/manage-users", icon: <Users size={20} />, badge: badgeCounts.users },
+        { name: "Profiles", path: "/manage-profiles", icon: <UserCircle size={20} />, badge: badgeCounts.profiles },
+        { name: "Blogs", path: "/manage-blogs", icon: <FileText size={20} />, badge: badgeCounts.blogs },
       ],
     },
     {
-      title: "Create New",
-      icon: "M12 6v6m0 0v6m0-6h6m-6 0H6",
+      label: "Operations",
       items: [
-        {
-          name: "Add User",
-          path: "/add-user",
-          icon: "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z",
-        },
-        {
-          name: "Add Profile",
-          path: "/add-profile",
-          icon: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m-3-7a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z",
-        },
-        {
-          name: "Add Course",
-          path: "/add-course",
-          icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
-        },
-        {
-          name: "Add Test",
-          path: "/admin/tests/create",
-          icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
-        },
-        {
-          name: "Add Center",
-          path: "/add-center",
-          icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4",
-        },
-        {
-          name: "Add Blog",
-          path: "/addblogs",
-          icon: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",
-        },
-        {
-          name: "Add Career",
-          path: "/add-career",
-          icon: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
-        },
+        { name: "Packages", path: "/manage-packages", icon: <Package size={20} />, badge: badgeCounts.packages },
+        { name: "Payments", path: "/manage-payments", icon: <CreditCard size={20} />, badge: badgeCounts.payments },
+        { name: "Tickets", path: "/manage-tickets", icon: <Ticket size={20} />, badge: badgeCounts.tickets },
       ],
     },
+    {
+      label: "Actions",
+      items: [
+        { name: "Add New User", path: "/add-user", icon: <PlusCircle size={20} /> },
+        { name: "Roles & Permissions", path: "/manage-roles", icon: <ShieldCheck size={20} /> },
+        { name: "Audit Logs", path: "/audit-logs", icon: <History size={20} /> },
+      ],
+    }
   ];
 
   return (
@@ -137,8 +57,8 @@ const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
             onClick={onClose}
+            className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-[60] lg:hidden"
           />
 
           {/* Drawer */}
@@ -146,210 +66,93 @@ const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed inset-y-0 left-0 w-80 z-50 lg:hidden"
+            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+            className="fixed inset-y-0 left-0 w-[280px] bg-white dark:bg-gray-950 shadow-2xl z-[70] lg:hidden flex flex-col"
           >
-            <div className="bg-gradient-to-br from-teal-900 to-teal-900 text-white flex flex-col h-screen overflow-y-auto">
-              {/* Header */}
-              <div className="p-4 border-b border-teal-700/30 bg-teal-800/20 backdrop-blur-sm">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-4">
-                    <div>
-                      <h2 className="p-2 font-bold text-sm">Admin User</h2>
-                      <p className="text-xs text-green-300 flex items-center">
-                        <span className="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></span>
-                        Administrator
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Close Button - No collapse arrow */}
-                  <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={onClose}
-                    className="p-2 rounded-lg bg-teal-700/30 hover:bg-teal-600/30 transition-colors"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </motion.button>
+            {/* Header */}
+            <div className="p-6 flex items-center justify-between border-b border-gray-100 dark:border-gray-800">
+              <div>
+                <h2 className="font-black text-gray-900 dark:text-white">Subha<span className="text-indigo-600">Yathra</span></h2>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Online</span>
                 </div>
               </div>
+              <button 
+                onClick={onClose}
+                className="p-2 bg-gray-50 dark:bg-gray-900 rounded-xl text-gray-500"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
-              {/* Quick Action Button */}
-              <div className="p-4 border-b border-teal-700/20">
-                <motion.a
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  href={`${import.meta.env.VITE_API_CLIENT_URL}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between px-4 py-3 bg-teal-600/20 hover:bg-teal-600/30 border border-teal-500/30 rounded-xl transition-all duration-200 group"
-                >
-                  <div className="flex items-center">
-                    <motion.div
-                      animate={{ rotate: [0, 10, 0] }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                      className="p-2 bg-teal-500/20 rounded-lg mr-3"
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                        />
-                      </svg>
-                    </motion.div>
-                    <span className="font-medium text-sm">View Website</span>
+            {/* Navigation */}
+            <div className="flex-1 overflow-y-auto py-4 px-4 space-y-6 no-scrollbar">
+              {/* External Link Quick Action */}
+              <a
+                href={import.meta.env.VITE_API_CLIENT_URL || "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between p-4 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl border border-indigo-100 dark:border-indigo-500/20 group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-white dark:bg-gray-900 rounded-lg text-indigo-600 shadow-sm">
+                    <ExternalLink size={18} />
                   </div>
-                  <svg
-                    className="w-4 h-4 transform group-hover:translate-x-1 transition-transform"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 5l7 7-7 7"
-                    />
-                  </svg>
-                </motion.a>
-              </div>
-
-              {/* Navigation - Always expanded for mobile */}
-              <div className="flex-1 py-4 overflow-y-auto">
-                {navItems.map((section, idx) => (
-                  <div key={idx} className="mb-2">
-                    <div className="flex items-center px-6 py-3">
-                      <svg
-                        className="w-5 h-5 mr-3 text-green-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1.5}
-                          d={section.icon}
-                        />
-                      </svg>
-                      <span className="font-semibold text-green-200 text-sm uppercase tracking-wider">
-                        {section.title}
-                      </span>
-                    </div>
-
-                    <ul>
-                      {section.items.map((item, itemIdx) => (
-                        <li key={itemIdx}>
-                          <Link
-                            to={item.path}
-                            onClick={onClose}
-                            className={`flex items-center justify-between px-6 py-3 mx-4 rounded-xl transition-all duration-200 group ${
-                              isActive(item.path)
-                                ? "bg-green-500/20 text-white shadow-lg border border-green-500/30"
-                                : "text-green-100 hover:bg-green-700/20 hover:text-white"
-                            }`}
-                          >
-                            <div className="flex items-center">
-                              <div
-                                className={`p-2 rounded-lg mr-3 transition-colors ${
-                                  isActive(item.path)
-                                    ? "bg-green-500/30"
-                                    : "bg-green-600/20 group-hover:bg-green-500/30"
-                                }`}
-                              >
-                                <svg
-                                  className="w-4 h-4"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={1.5}
-                                    d={item.icon}
-                                  />
-                                </svg>
-                              </div>
-                              <span className="font-medium text-sm">
-                                {item.name}
-                              </span>
-                            </div>
-                            {item.badge && (
-                              <span
-                                className={`px-2 py-1 rounded-full text-xs font-bold ${
-                                  isActive(item.path)
-                                    ? "bg-white text-green-600"
-                                    : "bg-green-500/30 text-green-200"
-                                }`}
-                              >
-                                {item.badge}
-                              </span>
-                            )}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-
-              {/* Footer */}
-              <div className="p-4 border-t border-teal-700/30 bg-teal-800/20 backdrop-blur-sm mt-auto">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleLogout}
-                  className="flex items-center w-full px-4 py-3 text-green-100 hover:bg-red-600/20 hover:text-white rounded-xl transition-all duration-200 group border border-red-500/30"
-                >
-                  <div className="p-2 bg-red-500/20 rounded-lg mr-3 group-hover:bg-red-500/30 transition-colors">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                      />
-                    </svg>
-                  </div>
-                  Logout
-                </motion.button>
-
-                <div className="mt-4 text-center">
-                  <p className="text-xs text-green-300 font-medium">
-                    {import.meta.env.VITE_COMPANY_NAME} Admin
-                  </p>
-                  <p className="text-xs text-green-400 mt-1">
-                    © {new Date().getFullYear()} All Rights Reserved
-                  </p>
+                  <span className="text-sm font-bold text-indigo-900 dark:text-indigo-300">Live Website</span>
                 </div>
-              </div>
+              </a>
+
+              {navGroups.map((group, idx) => (
+                <div key={idx} className="space-y-2">
+                  <h3 className="px-4 text-[10px] font-black uppercase tracking-widest text-gray-400">
+                    {group.label}
+                  </h3>
+                  <div className="space-y-1">
+                    {group.items.map((item) => {
+                      const active = isActive(item.path);
+                      return (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          onClick={onClose}
+                          className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                            active 
+                              ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200 dark:shadow-none" 
+                              : "text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-900"
+                          }`}
+                        >
+                          <span className={active ? "text-white" : "text-gray-400"}>
+                            {item.icon}
+                          </span>
+                          <span className="text-sm font-bold flex-1">{item.name}</span>
+                          {item.badge > 0 && (
+                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                              active ? "bg-white/20 text-white" : "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600"
+                            }`}>
+                              {item.badge}
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer */}
+            <div className="p-4 border-t border-gray-100 dark:border-gray-800">
+              <button
+                onClick={handleLogout}
+                className="flex items-center justify-center gap-3 w-full p-4 bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-2xl font-bold text-sm hover:bg-rose-100 transition-colors"
+              >
+                <LogOut size={18} />
+                Sign Out
+              </button>
+              <p className="text-[10px] text-center text-gray-400 mt-4 font-medium uppercase tracking-tighter">
+                v2.4.0 — {import.meta.env.VITE_COMPANY_NAME }
+              </p>
             </div>
           </motion.div>
         </>

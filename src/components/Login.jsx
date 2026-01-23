@@ -23,7 +23,7 @@ const Login = () => {
         password,
       });
 
-      localStorage.setItem("admin_acf_token", res.data.token);
+      localStorage.setItem("admin_sysctsInc_token", res.data.token);
       navigate("/dashboard", { replace: true });
     } catch (err) {
       console.error(err);
@@ -59,7 +59,7 @@ const Login = () => {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              placeholder="admin@example.com"
+              placeholder=""
             />
           </div>
 
