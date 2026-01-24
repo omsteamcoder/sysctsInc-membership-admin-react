@@ -14,6 +14,8 @@ const ProfileCard = ({ profile, user, onUpdate, viewMode = 'grid' }) => {
     e.stopPropagation();
     if (window.confirm('Are you sure you want to delete this user identity and profile?')) {
       try {
+        console.log(user);
+        
         await profilesApi.deleteById(user.user_id);
         toast.success("Identity purged successfully");
         onUpdate();
