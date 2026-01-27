@@ -33,24 +33,50 @@ apiClient.interceptors.response.use(
 
 // -------------------- USERS API --------------------
 export const usersApi = {
+  // ===== ACTIVE USERS =====
   getAll: (params) => apiClient.get("/users", { params }),
   getById: (id) => apiClient.get(`/users/${id}`),
+
   create: (data) => apiClient.post("/users", data),
   update: (id, data) => apiClient.patch(`/users/${id}`, data),
-  delete: (id) => apiClient.delete(`/users/${id}`),
+
+  // ===== SOFT DELETE (default delete) =====
+  softDelete: (id) => apiClient.delete(`/users/${id}`),
+
+  // ===== RESTORE =====
+  restore: (id) => apiClient.patch(`/users/${id}/restore`),
+
+  // ===== HARD DELETE (danger zone) =====
+  hardDelete: (id) => apiClient.delete(`/users/${id}/hard`),
+
+  // ===== RECYCLE BIN =====
+  getDeleted: () => apiClient.get("/users/deleted"),
+
+  // ===== ROLE & ACCESS =====
   assignRole: (id, roleId) =>
     apiClient.patch(`/users/${id}/role`, { role_id: roleId }),
+
   enableUser: (id, temporaryPassword) =>
     apiClient.patch(`/users/${id}/enable`, { temporaryPassword }),
+
   disableUser: (id) => apiClient.patch(`/users/${id}/disable`),
+
   setLegacyFlag: (id, flag = true) =>
-    apiClient.patch(`/users/${id}/legacy-flag`, { legacy_user_flag: flag }),
-  getMetrics: () => apiClient.get("/users/performance/metrics"),
+    apiClient.patch(`/users/${id}/legacy-flag`, {
+      legacy_user_flag: flag,
+    }),
+
+  // ===== LEGACY SUPPORT =====
+  sendLegacyLogin: (id) => apiClient.post(`/users/${id}/send-legacy-login`),
+
+  // ===== BULK =====
   bulkCreate: (formData) =>
     apiClient.post("/users/bulk-onboard", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     }),
-  sendLegacyLogin: (id) => apiClient.post(`/users/${id}/send-legacy-login`),
+
+  // ===== METRICS =====
+  getMetrics: () => apiClient.get("/users/performance/metrics"),
 };
 
 // -------------------- PROFILES API --------------------
@@ -63,8 +89,18 @@ export const profilesApi = {
   deleteOwn: () => apiClient.delete("/profile"),
   createOrUpdateById: (id, data) => apiClient.post(`/profile/${id}`, data),
   updateById: (id, data) => apiClient.patch(`/profile/${id}`, data),
-  deleteById: (id) => apiClient.delete(`/profile/${id}`),
-};
+
+  // ♻️ Recycle bin
+  getDeleted: () => apiClient.get("/profile/deleted"),
+
+  // 🗑 Soft delete
+  softDelete: (id) => apiClient.delete(`/profile/${id}`),
+
+  // ♻️ Restore
+  restore: (id) => apiClient.patch(`/profile/${id}/restore`),
+
+  // 💥 Hard delete
+  hardDelete: (id) => apiClient.delete(`/profile/${id}/hard`),};
 
 // -------------------- ROLES API --------------------
 export const rolesApi = {
@@ -133,68 +169,68 @@ export const auditLogsApi = {
 // -------------------- TOURS API --------------------
 export const toursApi = {
   // ========== PUBLIC ENDPOINTS ==========
-  
+
   // Tour Packages
   getAllPackages: (params) => apiClient.get("/tours/packages", { params }),
-  
-  getFeaturedTours: (limit) => 
+
+  getFeaturedTours: (limit) =>
     apiClient.get("/tours/packages/featured", { params: { limit } }),
-  
+
   getPackageById: (id) => apiClient.get(`/tours/packages/${id}`),
-  
+
   getPackageBySlug: (slug) => apiClient.get(`/tours/packages/slug/${slug}`),
-  
+
   // Tour Categories
-  getAllCategories: (active = true) => 
+  getAllCategories: (active = true) =>
     apiClient.get("/tours/categories", { params: { active } }),
-  
+
   // Tour Destinations
-  getAllDestinations: (params) => 
+  getAllDestinations: (params) =>
     apiClient.get("/tours/destinations", { params }),
-  
-  getPopularDestinations: (limit) => 
+
+  getPopularDestinations: (limit) =>
     apiClient.get("/tours/destinations/popular", { params: { limit } }),
-  
+
   // Tour Departures
-  getDepartures: (tourId, params) => 
+  getDepartures: (tourId, params) =>
     apiClient.get(`/tours/departures/${tourId}`, { params }),
-  
+
   // ========== PROTECTED ENDPOINTS (User Bookings) ==========
-  
+
   createBooking: (data) => apiClient.post("/tours/bookings", data),
-  
+
   getUserBookings: (params) => apiClient.get("/tours/my-bookings", { params }),
-  
+
   // ========== ADMIN ENDPOINTS ==========
-  
+
   // Tour Categories Admin
   createCategory: (data) => apiClient.post("/tours/categories", data),
-  
+
   updateCategory: (id, data) => apiClient.put(`/tours/categories/${id}`, data),
-  
+
   deleteCategory: (id) => apiClient.delete(`/tours/categories/${id}`),
-  
+
   // Tour Packages Admin
   createPackage: (data) => apiClient.post("/tours/packages", data),
-  
+
   updatePackage: (id, data) => apiClient.put(`/tours/packages/${id}`, data),
-  
+
   deletePackage: (id) => apiClient.delete(`/tours/packages/${id}`),
-  
-  togglePackageActive: (id) => 
+
+  togglePackageActive: (id) =>
     apiClient.put(`/tours/packages/${id}/toggle-active`),
-  
-  togglePackageFeatured: (id) => 
+
+  togglePackageFeatured: (id) =>
     apiClient.put(`/tours/packages/${id}/toggle-featured`),
-  
+
   // Tour Departures Admin
   createDeparture: (data) => apiClient.post("/tours/departures", data),
-  
+
   // Tour Stats & Analytics
   getTourStats: () => apiClient.get("/tours/stats"),
-  
+
   // Booking Admin
-  updateBookingStatus: (id, data) => 
+  updateBookingStatus: (id, data) =>
     apiClient.put(`/tours/bookings/${id}/status`, data),
 };
 
@@ -208,7 +244,7 @@ export const dashboardApi = {
   getApplicationStats: () => apiClient.get("/dashboard/payment-stats"),
 
   getSystemHealth: () => apiClient.get("/dashboard/system-health"),
-    getTourDashboardStats: () => apiClient.get("/tours/stats"),
+  getTourDashboardStats: () => apiClient.get("/tours/stats"),
 };
 
 // -------------------- BLOGS API --------------------

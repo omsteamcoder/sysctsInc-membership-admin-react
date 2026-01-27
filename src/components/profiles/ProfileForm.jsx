@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import {
   MapPin,
@@ -6,36 +6,116 @@ import {
   CreditCard,
   Wallet,
   Calendar,
+  ArrowLeft,
   Hash,
   Save,
   X,
   Building2,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { profilesApi } from "../../lib/api-client";
 
-const ProfileForm = ({ profile, onSubmit, onCancel }) => {
-  const [formData, setFormData] = useState({
-    address: profile?.address || "",
-    city: profile?.city || "",
-    state: profile?.state || "",
-    country: profile?.country || "",
-    pincode: profile?.pincode || "",
-    membership_type: profile?.membership_type || "",
-    package_id: profile?.package_id || "",
-    package_validity: profile?.package_validity
-      ? new Date(profile.package_validity).toISOString().split("T")[0]
-      : "",
-    crypto_wallet: profile?.crypto_wallet || "",
-    crypto_exchange: profile?.crypto_exchange || "",
-  });
+const ProfileForm = ({ userId, onSubmit, onCancel }) => {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+useEffect(() => {
+  if (!userId) {
+    // ADD MODE → just initialize empty form
+    setFormData({
+      name: "",
+      email: "",
+      mobile: "",
+      pan_number: "",
+      whatsapp_number: "",
+      legacy_user_flag: false,
+      address: "",
+      city: "",
+      state: "",
+      country: "India",
+      pincode: "",
+      membership_type: "",
+      plan_id: "",
+      plan_validity: "",
+      crypto_wallet: "",
+      crypto_exchange: "",
+      profile_picture: "",
+      gender: "",
+      dob: "",
+      marital_status: "",
+      nationality: "",
+      wallet_locked: false,
+      exchange_locked: false,
+    });
+    setLoading(false);
+    return;
+  }
+
+  // EDIT MODE
+  const fetchProfile = async () => {
+    try {
+      const data = await profilesApi.getById(userId);
+              setFormData({
+          // User fields
+          name: data?.name || "",
+          email: data?.email || "",
+          mobile: data?.mobile || "",
+          pan_number: data?.pan_number || "",
+          whatsapp_number: data?.whatsapp_number || "",
+          legacy_user_flag: data?.legacy_user_flag || false,
+
+          // Profile fields
+          address: data?.address || "",
+          city: data?.city || "",
+          state: data?.state || "",
+          country: data?.country,
+          pincode: data?.pincode || "",
+          membership_type: data?.membership_type || "",
+          plan_id: data?.plan_id || "",
+          plan_validity: data?.plan_validity
+            ? new Date(data.plan_validity).toISOString().split("T")[0]
+            : "",
+          crypto_wallet: data?.crypto_wallet || "",
+          crypto_exchange: data?.crypto_exchange || "",
+          profile_picture: data?.profile_picture || "",
+          gender: data?.gender || "",
+          dob: data?.dob || "",
+          marital_status: data?.marital_status || "",
+          nationality: data?.nationality || "",
+          wallet_locked: data?.wallet_locked || false,
+          exchange_locked: data?.exchange_locked || false,
+        });
+    } catch (err) {
+      console.error("Failed to fetch profile:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchProfile();
+}, [userId]);
+
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit(formData);
   };
+
+  if (loading || !formData) {
+    return (
+      <div className="flex items-center justify-center h-60">
+        <p className="text-gray-500">Loading profile...</p>
+      </div>
+    );
+  }
 
   const inputClasses =
     "w-full bg-gray-50 dark:bg-gray-800 border-none rounded-xl px-4 py-3 text-sm font-bold text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-gray-400";
@@ -47,6 +127,13 @@ const ProfileForm = ({ profile, onSubmit, onCancel }) => {
       onSubmit={handleSubmit}
       className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300"
     >
+      <div className="flex items-center gap-4 mb-8">
+              <button onClick={() => navigate("/manage-profiles")} className="p-2.5 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <h1 className="text-2xl font-black">{userId && userId !== "new" ? "Edit User" : "Add User"}</h1>
+            </div>
+      
       {/* Section: Geographic Identity */}
       <section className="space-y-4">
         <div className="flex items-center gap-2 mb-2">
@@ -247,6 +334,14 @@ const ProfileForm = ({ profile, onSubmit, onCancel }) => {
 
 ProfileForm.propTypes = {
   profile: PropTypes.shape({
+    user: PropTypes.shape({
+      name: PropTypes.string,
+      email: PropTypes.string,
+      mobile: PropTypes.string,
+      pan_number: PropTypes.string,
+      whatsapp_number: PropTypes.string,
+      legacy_user_flag: PropTypes.bool,
+    }),
     profile: PropTypes.shape({
       address: PropTypes.string,
       city: PropTypes.string,
@@ -254,10 +349,17 @@ ProfileForm.propTypes = {
       country: PropTypes.string,
       pincode: PropTypes.string,
       membership_type: PropTypes.string,
-      package_id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-      package_validity: PropTypes.string,
+      plan_id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      plan_validity: PropTypes.string,
       crypto_wallet: PropTypes.string,
       crypto_exchange: PropTypes.string,
+      profile_picture: PropTypes.string,
+      gender: PropTypes.string,
+      dob: PropTypes.string,
+      marital_status: PropTypes.string,
+      nationality: PropTypes.string,
+      wallet_locked: PropTypes.bool,
+      exchange_locked: PropTypes.bool,
     }),
   }),
   onSubmit: PropTypes.func.isRequired,

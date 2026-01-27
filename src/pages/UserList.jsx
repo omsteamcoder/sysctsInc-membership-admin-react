@@ -12,6 +12,7 @@ import {
   List,
   Settings,
   MoreVertical,
+  Trash2Icon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -142,7 +143,7 @@ const UserList = () => {
   );
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+    <div className="w-full mx-auto p-4 sm:p-6 space-y-6">
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -161,6 +162,12 @@ const UserList = () => {
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Link
+  to="/users/recycle-bin"
+  className="text-rose-600 hover:text-rose-700 text-sm font-semibold"
+>
+  <Trash2Icon size={18} /> <span className="hidden sm:inline">Recycle Bin</span>
+</Link>
             <div className="flex flex-1 sm:flex-none items-center bg-white dark:bg-gray-800 rounded-xl p-1 border border-gray-200 dark:border-gray-700 shadow-sm">
               <button
                 onClick={() => handleViewModeChange("list")}

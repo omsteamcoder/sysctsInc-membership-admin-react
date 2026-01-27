@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { 
-  LayoutDashboard, Users, UserCircle, FileText, 
+  LayoutDashboard, Users, UserCircle, FileText, ExternalLink,
   Package, CreditCard, Ticket, ShieldCheck, History, ChevronLeft ,Layers,CalendarCheck 
 } from "lucide-react";
 
@@ -79,7 +79,19 @@ const Sidebar = ({ badgeCounts }) => {
           <ChevronLeft className={`w-5 h-5 transition-transform ${isCollapsed ? "rotate-180" : ""}`} />
         </button>
       </div>
-
+<a
+                href={import.meta.env.VITE_API_CLIENT_URL || "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between p-4 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl border border-indigo-100 dark:border-indigo-500/20 group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-white dark:bg-gray-900 rounded-lg text-indigo-600 shadow-sm">
+                    <ExternalLink size={18} />
+                  </div>
+                  <span className="text-sm font-bold text-indigo-900 dark:text-indigo-300">Live Website</span>
+                </div>
+              </a>
       <nav className="flex-1 px-4 py-4 space-y-8 overflow-y-auto no-scrollbar">
         {navGroups.map((group, idx) => (
           <div key={idx} className="space-y-2">

@@ -13,11 +13,12 @@ import {
   UserCheck,
   RefreshCcw,
   UserPlus,
-  X,
+  Trash2Icon,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { profilesApi } from "../../lib/api-client";
 import ProfileCard from "./ProfileCard";
+import { Link } from "react-router-dom";
 
 const ProfileList = () => {
   const navigate = useNavigate();
@@ -32,28 +33,42 @@ const ProfileList = () => {
   useEffect(() => {
     localStorage.setItem("profile_view_preference", viewMode);
   }, [viewMode]);
-console.log(profiles);
+  console.log(profiles);
 
   const fetchProfiles = useCallback(async (isSilent = false) => {
     try {
       if (!isSilent) setLoading(true);
       else setRefreshing(true);
-      const data = await profilesApi.getAllWithProfiles();
 
-      const normalized = data.map((p) => ({
-        user_id: p.user_id,
-        name: p.user_info?.name,
-        email: p.user_info?.email,
-        mobile: p.user_info?.mobile,
-        role: p.user_info?.role,
-        legacy_user: p.user_info?.legacy_user,
-        profile: p.profile,
-      }));
+      const data = await profilesApi.getAllWithProfiles(); // backend now returns {user, profile}
+
+      const normalized = data
+  .filter(p => !p.user.deleted_at)
+  .map((p) => ({
+    user_id: p.user.id,
+    name: p.user.name,
+    email: p.user.email,
+    mobile: p.user.mobile,
+    role: p.user.role,
+    legacy_user: p.user.legacy_user_flag,
+    deleted_at: p.user.deleted_at,
+    is_deleted: !!p.user.deleted_at,
+
+    profile: p.profile ?? null,
+  }));
 
       setProfiles(normalized);
     } catch (error) {
-      toast.error("Sync failed");
-    } finally {
+  if (!error.response) {
+    toast.error("Network error. Check your connection.");
+  } else if (error.response.status === 401) {
+    toast.error("Session expired. Please log in again.");
+  } else if (error.response.status === 403) {
+    toast.error("You don’t have permission to view profiles.");
+  } else {
+    toast.error("Failed to load profiles. Try refreshing.");
+  }
+}finally {
       setLoading(false);
       setRefreshing(false);
     }
@@ -110,6 +125,13 @@ console.log(profiles);
         </div>
 
         <div className="flex items-center gap-3">
+          <Link
+            to="/users/recycle-bin"
+            className="text-rose-600 hover:text-rose-700 text-sm font-semibold"
+          >
+            <Trash2Icon size={18} />{" "}
+            <span className="hidden sm:inline">Recycle Bin</span>
+          </Link>
           <div className="bg-gray-100 dark:bg-gray-800 p-1 rounded-2xl flex gap-1 border border-gray-200 dark:border-gray-700">
             <button
               onClick={() => setViewMode("list")}

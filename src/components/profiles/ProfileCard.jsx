@@ -16,7 +16,7 @@ const ProfileCard = ({ profile, user, onUpdate, viewMode = 'grid' }) => {
       try {
         console.log(user);
         
-        await profilesApi.deleteById(user.user_id);
+        await profilesApi.softDelete(user.user_id);
         toast.success("Identity purged successfully");
         onUpdate();
       } catch (error) {
@@ -25,10 +25,14 @@ const ProfileCard = ({ profile, user, onUpdate, viewMode = 'grid' }) => {
     }
   };
 
-  const handleEdit = () => {
-    navigate(`/edit-profile/${user.user_id}`);
-  };
+const handleEdit = () => {
+  if (!profile) {
+    toast.error("Profile not found. Please create a profile first.");
+    return;
+  }
 
+  navigate(`/edit-profile/${user.user_id}`);
+};
   // Helper for membership colors
   const getTierColor = (tier) => {
     const colors = {
