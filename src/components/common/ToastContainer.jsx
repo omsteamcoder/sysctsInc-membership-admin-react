@@ -1,6 +1,6 @@
 // ToastContainer.jsx
 import React from "react";
-import { useToast } from "../contexts/ToastContext";
+import { useToast } from "../../contexts/ToastContext";
 import { AnimatePresence, motion } from "framer-motion";
 
 export const ToastContainer = () => {
@@ -22,10 +22,10 @@ export const ToastContainer = () => {
                 toast.type === "success"
                   ? "bg-green-50 border-green-400 text-green-700"
                   : toast.type === "error"
-                  ? "bg-red-50 border-red-400 text-red-700"
-                  : toast.type === "warning"
-                  ? "bg-yellow-50 border-yellow-400 text-yellow-800"
-                  : "bg-blue-50 border-blue-400 text-blue-700"
+                    ? "bg-red-50 border-red-400 text-red-700"
+                    : toast.type === "warning"
+                      ? "bg-yellow-50 border-yellow-400 text-yellow-800"
+                      : "bg-blue-50 border-blue-400 text-blue-700"
               }`}
           >
             {/* Icon */}
@@ -38,7 +38,11 @@ export const ToastContainer = () => {
                   strokeWidth="2"
                   viewBox="0 0 24 24"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M5 13l4 4L19 7"
+                  />
                 </svg>
               )}
               {toast.type === "error" && (
@@ -108,7 +112,11 @@ export const ToastContainer = () => {
                 strokeWidth="2"
                 viewBox="0 0 24 24"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </motion.div>

@@ -11,10 +11,10 @@ import AdminLayout from "../layouts/AdminLayouts";
 // Admin Pages
 import Login from "../components/Login";
 import Dashboard from "../components/Dashboard";
-import ProtectedRoute from "../components/ProtectedRoute";
+import ProtectedRoute from "../components/common/ProtectedRoute";
 import NotFound from "../pages/NotFound";
 import SettingsEdit from "../components/SettingsEdit";
-import { ToastContainer } from "../components/ToastContainer";
+import { ToastContainer } from "../components/common/ToastContainer";
 import { ToastProvider } from "../contexts/ToastContext";
 import { BlogForm } from "../components/BlogForm";
 import { BlogList } from "../pages/BlogList";
@@ -37,13 +37,20 @@ import ProfileList from "../components/profiles/ProfileList";
 import TourPackageList from "../pages/TourPackageList";
 import TourCategoryList from "../pages/TourCategoryList";
 import TourDashboard from "../pages/TourDashboard";
-import TourBookingList from "../components/tours/TourBookingList";
+import TourBookingList from "../pages/TourBookingList";
 import TourPackageForm from "../components/tours/TourPackageForm";
 import TourCategoryForm from "../components/tours/TourCategoryForm";
 // Import RoleProtectedRoute for role-based access
-import RoleProtectedRoute from "../components/RoleProtectedRoute";
+import RoleProtectedRoute from "../components/common/RoleProtectedRoute";
 import UsersRecycleBin from "../components/users/UsersRecycleBin";
 import EditProfilePage from "../pages/EditProfilePage";
+import TourBookingDetail from "../components/tours/TourBookingDetail";
+import TourDepartureList from "../pages/TourDepartureList";
+import TourDepartureForm from "../components/tours/TourDepartureForm";
+import TourDestinationList from "../pages/TourDestinationList";
+import TourDestinationForm from "../components/tours/TourDestinationForm";
+import TourItineraryList from "../pages/TourItineraryList";
+import TourItineraryForm from "../components/tours/TourItineraryForm";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -176,7 +183,93 @@ const router = createBrowserRouter(
             </RoleProtectedRoute>
           }
         />
+        {/* Tour Departures */}
+        <Route
+          path="tour-packages/:tourId/departures"
+          element={
+            <RoleProtectedRoute allowedRoles={["admin"]}>
+              <TourDepartureList />
+            </RoleProtectedRoute>
+          }
+        />
+        <Route
+          path="tour-packages/:tourId/departures/create"
+          element={
+            <RoleProtectedRoute allowedRoles={["admin"]}>
+              <TourDepartureForm />
+            </RoleProtectedRoute>
+          }
+        />
+        <Route
+          path="tour-packages/:tourId/departures/:departureId/edit"
+          element={
+            <RoleProtectedRoute allowedRoles={["admin"]}>
+              <TourDepartureForm />
+            </RoleProtectedRoute>
+          }
+        />
 
+        {/* Tour Destinations */}
+        <Route
+          path="tour-destinations"
+          element={
+            <RoleProtectedRoute allowedRoles={["admin"]}>
+              <TourDestinationList />
+            </RoleProtectedRoute>
+          }
+        />
+        <Route
+          path="tour-destinations/create"
+          element={
+            <RoleProtectedRoute allowedRoles={["admin"]}>
+              <TourDestinationForm />
+            </RoleProtectedRoute>
+          }
+        />
+        <Route
+          path="tour-destinations/:id"
+          element={
+            <RoleProtectedRoute allowedRoles={["admin"]}>
+              <TourDestinationForm />
+            </RoleProtectedRoute>
+          }
+        />
+
+        {/* Tour Bookings Detail */}
+        <Route
+          path="tour-bookings/:id"
+          element={
+            <RoleProtectedRoute allowedRoles={["admin"]}>
+              <TourBookingDetail />
+            </RoleProtectedRoute>
+          }
+        />
+
+        {/* Tour Itinerary */}
+        <Route
+          path="tour-packages/:tourId/itinerary"
+          element={
+            <RoleProtectedRoute allowedRoles={["admin"]}>
+              <TourItineraryList />
+            </RoleProtectedRoute>
+          }
+        />
+        <Route
+          path="tour-packages/:tourId/itinerary/create"
+          element={
+            <RoleProtectedRoute allowedRoles={["admin"]}>
+              <TourItineraryForm />
+            </RoleProtectedRoute>
+          }
+        />
+        <Route
+          path="tour-packages/:tourId/itinerary/:dayId/edit"
+          element={
+            <RoleProtectedRoute allowedRoles={["admin"]}>
+              <TourItineraryForm />
+            </RoleProtectedRoute>
+          }
+        />
         <Route
           path="/users/recycle-bin"
           element={

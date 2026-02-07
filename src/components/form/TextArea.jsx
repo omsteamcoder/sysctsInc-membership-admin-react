@@ -9,10 +9,12 @@ const TextArea = ({
   maxLength,
 }) => {
   return (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
+    <div className="w-full">
+      {label && (
+        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+          {label} {required && <span className="text-rose-500">*</span>}
+        </label>
+      )}
 
       <textarea
         value={value}
@@ -20,23 +22,29 @@ const TextArea = ({
         rows={rows}
         maxLength={maxLength}
         placeholder={placeholder}
-        className={`w-full px-3 py-2 border rounded-lg shadow-sm resize-none focus:ring-2 focus:ring-green-500 focus:border-transparent ${
-          error
-            ? "border-red-300 dark:border-red-600"
-            : "border-gray-300 dark:border-gray-600"
-        } bg-white dark:bg-gray-700 text-gray-900 dark:text-white`}
+        className={`
+          w-full px-4 py-3 rounded-2xl border transition-all duration-200 outline-none resize-none
+          bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100
+          ${
+            error
+              ? "border-rose-500 ring-4 ring-rose-500/10"
+              : "border-gray-200 dark:border-gray-700 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+          }
+        `}
       />
 
-      <div className="flex justify-between mt-1 min-h-[20px]">
+      <div className="flex justify-between mt-1.5">
         {error ? (
-          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+          <p className="text-xs font-medium text-rose-500">{error}</p>
         ) : (
           <span />
         )}
 
         {maxLength && (
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {value?.length || 0}/{maxLength}
+          <p
+            className={`text-[10px] font-bold uppercase tracking-wider ${value?.length >= maxLength ? "text-rose-500" : "text-gray-400"}`}
+          >
+            {value?.length || 0} / {maxLength}
           </p>
         )}
       </div>

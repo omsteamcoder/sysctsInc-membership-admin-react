@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate, Link } from "react-router-dom";
-import Sidebar from "../components/Sidebar";
-import MobileSidebar from "../components/MobileSidebar";
-import MobileBottomNav from "../components/MobileBottomNav";
+import Sidebar from "../components/common/Sidebar";
+import MobileSidebar from "../components/common/MobileSidebar";
+import MobileBottomNav from "../components/common/MobileBottomNav";
 import { dashboardApi, ticketsApi } from "../lib/api-client";
 import { useTheme } from "../contexts/ThemeContext"; // 1. Import the hook
 import { Bell, LogOut, Settings, Menu, Sun, Moon } from "lucide-react"; // 2. Import Icons
@@ -61,7 +61,10 @@ const AdminLayout = () => {
     const pathSegments = location.pathname.split("/").filter(Boolean);
     if (pathSegments.includes("edit-profile")) return "Edit User Identity";
     const lastSegment = pathSegments.pop() || "Dashboard";
-    return lastSegment.charAt(0).toUpperCase() + lastSegment.slice(1).replace(/-/g, " ");
+    return (
+      lastSegment.charAt(0).toUpperCase() +
+      lastSegment.slice(1).replace(/-/g, " ")
+    );
   };
 
   return (

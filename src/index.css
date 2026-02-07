@@ -89,19 +89,26 @@ body.lightbox-active .floating-nav {
   display: none !important;
 }
 
-/* TinyMCE — always keep toolbar horizontal */
-/* .tox-toolbar__primary {
-  flex-wrap: nowrap !important;
-} */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
-/* If TinyMCE tries to collapse groups, stop it */
-/* .tox-toolbar__group {
-  flex-wrap: nowrap !important;
-} */
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
 
-/* Allow horizontal scroll instead of stacking */
-/* .tox-editor-header {
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  white-space: nowrap !important;
-} */
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 dark:bg-gray-700 rounded-full border-2 border-transparent bg-clip-content;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-blue-500 dark:bg-blue-600;
+  }
+
+  /* Smooth Scrolling for the whole app */
+  html {
+    scroll-behavior: smooth;
+  }
+}

@@ -1,17 +1,14 @@
 import { useState, useEffect } from "react";
+import { Calendar, Clock, CheckCircle2 } from "lucide-react";
 
 const DateTimePicker = ({ label, value, onChange, error, required }) => {
-  // Parse incoming ISO "YYYY-MM-DDTHH:mm"
   const parseValue = (v) => {
     if (!v) return { date: "", time: "12:00", period: "AM" };
-
     const [date, time24] = v.split("T");
     let [hour, minute] = time24.split(":");
     hour = parseInt(hour, 10);
-
     const period = hour >= 12 ? "PM" : "AM";
     const hour12 = hour % 12 || 12;
-
     return {
       date,
       time: `${hour12.toString().padStart(2, "0")}:${minute}`,
@@ -23,147 +20,82 @@ const DateTimePicker = ({ label, value, onChange, error, required }) => {
 
   const emitChange = (d, t, p) => {
     if (!d) return onChange("");
-
     let [h, m] = t.split(":").map((n) => parseInt(n, 10));
-
     if (p === "PM" && h !== 12) h += 12;
     if (p === "AM" && h === 12) h = 0;
-
-    const hh = h.toString().padStart(2, "0");
-    const mm = m.toString().padStart(2, "0");
-
-    const iso = `${d}T${hh}:${mm}`;
-
+    const iso = `${d}T${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}`;
     onChange(iso);
   };
 
-  // Update internal state when `value` from parent changes
-  useEffect(() => {
-    setLocal(parseValue(value));
-  }, [value]);
+  useEffect(() => setLocal(parseValue(value)), [value]);
 
   return (
     <div className="w-full">
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-        {label} {required && <span className="text-red-500">*</span>}
+      <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+        {label} {required && <span className="text-rose-500">*</span>}
       </label>
 
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col md:flex-row gap-3">
         {/* Date Section */}
-        <div className="flex-1">
-          <div className="flex items-center gap-2 p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-colors">
-            <svg
-              className="w-5 h-5 text-gray-400 flex-shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
-            </svg>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => {
-                const v = e.target.value;
-                setLocal((prev) => ({ ...prev, date: v }));
-                emitChange(v, time, period);
-              }}
-              className="w-full bg-transparent border-none outline-none text-gray-700 dark:text-gray-300 placeholder-gray-400"
-              placeholder="Select date"
-            />
-          </div>
+        <div className="flex-[1.5] relative group">
+          <Calendar
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-500 transition-colors"
+            size={18}
+          />
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => {
+              setLocal((p) => ({ ...p, date: e.target.value }));
+              emitChange(e.target.value, time, period);
+            }}
+            className={`w-full pl-12 pr-4 py-2.5 bg-white dark:bg-gray-800 border rounded-xl outline-none transition-all ${error ? "border-rose-500 ring-4 ring-rose-500/10" : "border-gray-200 dark:border-gray-700 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"}`}
+          />
         </div>
 
         {/* Time Section */}
-        <div className="flex-1">
-          <div className="flex items-center gap-2 p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-colors">
-            <svg
-              className="w-5 h-5 text-gray-400 flex-shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            <input
-              type="time"
-              value={time}
-              onChange={(e) => {
-                const v = e.target.value;
-                setLocal((prev) => ({ ...prev, time: v }));
-                emitChange(date, v, period);
-              }}
-              className="flex-1 bg-transparent border-none outline-none text-gray-700 dark:text-gray-300"
-            />
-
-            {/* AM/PM Selector */}
-            <div className="flex border border-gray-300 dark:border-gray-600 rounded-md overflow-hidden flex-shrink-0">
+        <div className="flex-1 flex items-center gap-2 p-1.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm focus-within:ring-4 focus-within:ring-indigo-500/10 focus-within:border-indigo-500 transition-all">
+          <Clock className="ml-2 text-gray-400" size={18} />
+          <input
+            type="time"
+            value={time}
+            onChange={(e) => {
+              setLocal((p) => ({ ...p, time: e.target.value }));
+              emitChange(date, e.target.value, period);
+            }}
+            className="flex-1 bg-transparent border-none outline-none text-gray-900 dark:text-white text-sm"
+          />
+          <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-0.5">
+            {["AM", "PM"].map((p) => (
               <button
+                key={p}
                 type="button"
                 onClick={() => {
-                  setLocal((prev) => ({ ...prev, period: "AM" }));
-                  emitChange(date, time, "AM");
+                  setLocal((prev) => ({ ...prev, period: p }));
+                  emitChange(date, time, p);
                 }}
-                className={`px-3 py-1 text-sm font-medium transition-colors ${
-                  period === "AM"
-                    ? "bg-blue-600 text-white"
-                    : "bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-500"
-                }`}
+                className={`px-3 py-1 text-[10px] font-black rounded-md transition-all ${period === p ? "bg-indigo-600 text-white shadow-md" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
               >
-                AM
+                {p}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLocal((prev) => ({ ...prev, period: "PM" }));
-                  emitChange(date, time, "PM");
-                }}
-                className={`px-3 py-1 text-sm font-medium transition-colors ${
-                  period === "PM"
-                    ? "bg-blue-600 text-white"
-                    : "bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-500"
-                }`}
-              >
-                PM
-              </button>
-            </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Helper text and error message */}
       <div className="mt-2 min-h-[20px]">
         {error ? (
-          <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
-            <svg
-              className="w-4 h-4 flex-shrink-0"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
-              <path
-                fillRule="evenodd"
-                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                clipRule="evenodd"
-              />
-            </svg>
-            {error}
-          </p>
+          <p className="text-xs font-medium text-rose-500">{error}</p>
         ) : (
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {date && time
-              ? `Selected: ${new Date(`${date}T${time}`).toLocaleString()}`
-              : "Select date and time"}
-          </p>
+          <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-tighter italic">
+            {date && (
+              <>
+                <CheckCircle2 size={12} /> Selected:{" "}
+                {new Date(`${date}T${time}`).toLocaleDateString()} at {time}{" "}
+                {period}
+              </>
+            )}
+          </div>
         )}
       </div>
     </div>

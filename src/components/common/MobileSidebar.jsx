@@ -2,12 +2,26 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { 
-  X, ExternalLink, LogOut, LayoutDashboard, Users, 
-  UserCircle, FileText, Package, CreditCard, 
-  Ticket, ShieldCheck, History, PlusCircle ,Layers,CalendarCheck
+import {
+  X,
+  ExternalLink,
+  LogOut,
+  LayoutDashboard,
+  Users,
+  UserCircle,
+  FileText,
+  Package,
+  CreditCard,
+  Ticket,
+  ShieldCheck,
+  History,
+  PlusCircle,
+  Layers,
+  CalendarCheck,
+  MapPin,
+  
 } from "lucide-react";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../../contexts/AuthContext";
 const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
   const { logout } = useAuth();
 
@@ -17,63 +31,110 @@ const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
   const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
-  LogOut()
+    LogOut();
     onClose();
   };
 
   const navGroups = [
     {
+      label: "Overview",
+      items: [
+        {
+          name: "Dashboard",
+          path: "/dashboard",
+          icon: <LayoutDashboard size={20} />,
+        },
+      ],
+    },
+    {
       label: "Management",
       items: [
-        { name: "Dashboard", path: "/dashboard", icon: <LayoutDashboard size={20} /> },
-        { name: "Users", path: "/manage-users", icon: <Users size={20} />, badge: badgeCounts.users },
-        { name: "Profiles", path: "/manage-profiles", icon: <UserCircle size={20} />, badge: badgeCounts.profiles },
-        { name: "Blogs", path: "/manage-blogs", icon: <FileText size={20} />, badge: badgeCounts.blogs },
+        {
+          name: "Users",
+          path: "/manage-users",
+          icon: <Users size={20} />,
+          badge: badgeCounts.users,
+        },
+        {
+          name: "Profiles",
+          path: "/manage-profiles",
+          icon: <UserCircle size={20} />,
+          badge: badgeCounts.profiles,
+        },
+        {
+          name: "Blogs",
+          path: "/manage-blogs",
+          icon: <FileText size={20} />,
+          badge: badgeCounts.blogs,
+        },
+        {
+          name: "Packages",
+          path: "/manage-packages",
+          icon: <Package size={20} />,
+          badge: badgeCounts.packages,
+        },
       ],
     },
     {
       label: "Operations",
       items: [
-        { name: "Packages", path: "/manage-packages", icon: <Package size={20} />, badge: badgeCounts.packages },
-        { name: "Payments", path: "/manage-payments", icon: <CreditCard size={20} />, badge: badgeCounts.payments },
-        { name: "Tickets", path: "/manage-tickets", icon: <Ticket size={20} />, badge: badgeCounts.tickets },
+        {
+          name: "Payments",
+          path: "/manage-payments",
+          icon: <CreditCard size={20} />,
+          badge: badgeCounts.payments,
+        },
+        {
+          name: "Tickets",
+          path: "/manage-tickets",
+          icon: <Ticket size={20} />,
+          badge: badgeCounts.tickets,
+        },
+        {
+          name: "Roles",
+          path: "/manage-roles",
+          icon: <ShieldCheck size={20} />,
+          badge: badgeCounts.roles,
+        },
+        {
+          name: "Audit Logs",
+          path: "/audit-logs",
+          icon: <History size={20} />,
+          badge: badgeCounts.auditLogs,
+        },
       ],
     },
     {
-      label: "Actions",
+      label: "Tour Management",
       items: [
-        { name: "Add New User", path: "/add-user", icon: <PlusCircle size={20} /> },
-        { name: "Roles & Permissions", path: "/manage-roles", icon: <ShieldCheck size={20} /> },
-        { name: "Audit Logs", path: "/audit-logs", icon: <History size={20} /> },
+        {
+          name: "Tour Dashboard",
+          path: "/tour-dashboard",
+          icon: <LayoutDashboard size={20} />,
+        },
+        {
+          name: "Tour Packages",
+          path: "/tour-packages",
+          icon: <Package size={20} />,
+        },
+        {
+          name: "Tour Categories",
+          path: "/tour-categories",
+          icon: <Layers size={20} />,
+        },
+        {
+          name: "Tour Destinations",
+          path: "/tour-destinations",
+          icon: <MapPin size={20} />, // 👈 add icon
+        },
+        {
+          name: "Tour Bookings",
+          path: "/tour-bookings",
+          icon: <CalendarCheck size={20} />,
+        },
       ],
     },
-    {
-  label: "Tour Management",
-  items: [
-    {
-      name: "Tour Dashboard",
-      path: "/tour-dashboard",
-      icon: <LayoutDashboard size={20} />,
-    },
-    {
-      name: "Tour Packages",
-      path: "/tour-packages",
-      icon: <Package size={20} />,
-    },
-    {
-      name: "Tour Categories",
-      path: "/tour-categories",
-      icon: <Layers size={20} />,
-    },
-    {
-      name: "Tour Bookings",
-      path: "/tour-bookings",
-      icon: <CalendarCheck size={20} />,
-    },
-  ],
-},
   ];
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -98,13 +159,17 @@ const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
             {/* Header */}
             <div className="p-6 flex items-center justify-between border-b border-gray-100 dark:border-gray-800">
               <div>
-                <h2 className="font-black text-gray-900 dark:text-white">Subha<span className="text-indigo-600">Yathra</span></h2>
+                <h2 className="font-black text-gray-900 dark:text-white">
+                  Subha<span className="text-indigo-600">Yathra</span>
+                </h2>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Online</span>
+                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    Online
+                  </span>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={onClose}
                 className="p-2 bg-gray-50 dark:bg-gray-900 rounded-xl text-gray-500"
               >
@@ -125,7 +190,9 @@ const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
                   <div className="p-2 bg-white dark:bg-gray-900 rounded-lg text-indigo-600 shadow-sm">
                     <ExternalLink size={18} />
                   </div>
-                  <span className="text-sm font-bold text-indigo-900 dark:text-indigo-300">Live Website</span>
+                  <span className="text-sm font-bold text-indigo-900 dark:text-indigo-300">
+                    Live Website
+                  </span>
                 </div>
               </a>
 
@@ -143,19 +210,27 @@ const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
                           to={item.path}
                           onClick={onClose}
                           className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                            active 
-                              ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200 dark:shadow-none" 
+                            active
+                              ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200 dark:shadow-none"
                               : "text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-900"
                           }`}
                         >
-                          <span className={active ? "text-white" : "text-gray-400"}>
+                          <span
+                            className={active ? "text-white" : "text-gray-400"}
+                          >
                             {item.icon}
                           </span>
-                          <span className="text-sm font-bold flex-1">{item.name}</span>
+                          <span className="text-sm font-bold flex-1">
+                            {item.name}
+                          </span>
                           {item.badge > 0 && (
-                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                              active ? "bg-white/20 text-white" : "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600"
-                            }`}>
+                            <span
+                              className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                                active
+                                  ? "bg-white/20 text-white"
+                                  : "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600"
+                              }`}
+                            >
                               {item.badge}
                             </span>
                           )}
@@ -177,7 +252,7 @@ const MobileSidebar = ({ isOpen, onClose, badgeCounts }) => {
                 Sign Out
               </button>
               <p className="text-[10px] text-center text-gray-400 mt-4 font-medium uppercase tracking-tighter">
-                v2.4.0 — {import.meta.env.VITE_COMPANY_NAME }
+                v2.4.0 — {import.meta.env.VITE_COMPANY_NAME}
               </p>
             </div>
           </motion.div>
