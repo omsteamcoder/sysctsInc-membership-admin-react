@@ -93,6 +93,30 @@ export const profilesApi = {
   createOrUpdateById: (id, data) => apiClient.post(`/profile/${id}`, data),
   updateById: (id, data) => apiClient.patch(`/profile/${id}`, data),
 
+  // -------------------- KYC API --------------------
+
+// ✅ Get pending KYC users
+// -------------------- KYC API --------------------
+
+getKycPending: () => apiClient.get("/kyc/pending"),
+
+submitKyc: () => apiClient.post("/kyc/submit"),
+
+getKycApproved: () => apiClient.get("/kyc/approved"),
+
+getKycRejected: () => apiClient.get("/kyc/rejected"),
+
+// ✅ FIXED
+approveKyc: (userId) =>
+  apiClient.patch(`/kyc/approve/${userId}`),
+
+rejectKyc: (userId, reason) =>
+  apiClient.patch(`/kyc/reject/${userId}`, { reason }),
+
+
+
+
+
   // ♻️ Recycle bin
   getDeleted: () => apiClient.get("/profile/deleted"),
 

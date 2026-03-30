@@ -32,6 +32,10 @@ import PaymentForm from "../components/forms/PaymentForm";
 import TicketForm from "../components/forms/TicketForm";
 import RoleForm from "../components/forms/RoleForm";
 import ProfileList from "../components/profiles/ProfileList";
+// Kyc
+import KycSubmittedList from "../components/kyc/KycSubmittedList";
+
+
 
 // Tour Management Pages
 import TourPackageList from "../pages/TourPackageList";
@@ -80,6 +84,9 @@ const router = createBrowserRouter(
         <Route path="add-profile" element={<AddProfilePage />} />
         <Route path="edit-profile/:userId" element={<EditProfilePage />} />
 
+        {/* kyc */}
+        <Route path="kyc-approval" element={<KycSubmittedList />} />
+       
         {/* Blog Management */}
         <Route path="addblogs" element={<BlogForm />} />
         <Route path="manage-blogs" element={<BlogList />} />
