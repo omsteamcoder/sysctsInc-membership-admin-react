@@ -49,6 +49,12 @@ const Sidebar = ({ badgeCounts }) => {
           badge: badgeCounts.profiles,
         },
         {
+          name: "Kyc",
+          path: "/kyc-approval",
+          icon: <UserCircle size={20} />,
+          badge: badgeCounts.profiles,
+        },
+        {
           name: "Blogs",
           path: "/manage-blogs",
           icon: <FileText size={20} />,
