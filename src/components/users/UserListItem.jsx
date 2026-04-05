@@ -24,6 +24,10 @@ import {
 } from "lucide-react";
 import { usersApi } from "../../lib/api-client";
 import { toast } from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
+
+
+
 
 /* ------------------ SHARED HELPERS ------------------ */
 const formatDate = (d) => {
@@ -82,6 +86,7 @@ export default function UserListItem({
   isSelected,
   onSelect,
 }) {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [showActions, setShowActions] = useState(false);
@@ -293,35 +298,40 @@ export default function UserListItem({
         </div>
 
         {/* Mobile Dropdown Menu */}
-        {showMobileMenu && (
-          <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-800">
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                onClick={() => setShowDetails(!showDetails)}
-                className="py-1.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded text-xs font-bold text-center hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center justify-center gap-1"
-              >
-                {showDetails ? <EyeOff size={10} /> : <Eye size={10} />}
-                {showDetails ? "Hide Details" : "Details"}
-              </button>
-              {user.legacy_user_flag && !isSelf && (
-                <button
-                  onClick={sendLegacyLogin}
-                  className="py-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded text-xs font-bold text-center hover:bg-indigo-600 hover:text-white transition-colors flex items-center justify-center gap-1"
-                >
-                  <KeyRound size={10} />
-                  Send Login
-                </button>
-              )}
-              <button
-                onClick={handleSoftDelete}
-                className="py-1.5 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 rounded text-xs font-bold text-center hover:bg-rose-600 hover:text-white transition-colors flex items-center justify-center gap-1 col-span-2"
-              >
-                <Trash2 size={10} />
-                Delete User
-              </button>
-            </div>
-          </div>
-        )}
+    {showMobileMenu && (
+  <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+    <div className="grid grid-cols-2 gap-1.5">
+
+      <Link
+        to={`/admin/users/${user.id}`}
+        onClick={(e) => e.stopPropagation()}
+        className="py-1.5 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded text-xs font-bold text-center hover:bg-blue-600 hover:text-white transition-colors flex items-center justify-center gap-1"
+      >
+        <ExternalLink size={10} />
+        View
+      </Link>
+
+      {user.legacy_user_flag && !isSelf && (
+        <button
+          onClick={sendLegacyLogin}
+          className="py-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded text-xs font-bold text-center hover:bg-indigo-600 hover:text-white transition-colors flex items-center justify-center gap-1"
+        >
+          <KeyRound size={10} />
+          Send Login
+        </button>
+      )}
+
+      <button
+        onClick={handleSoftDelete}
+        className="py-1.5 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 rounded text-xs font-bold text-center hover:bg-rose-600 hover:text-white transition-colors flex items-center justify-center gap-1 col-span-2"
+      >
+        <Trash2 size={10} />
+        Delete User
+      </button>
+
+    </div>
+  </div>
+)}
 
         {/* Mobile Details Panel */}
         {showDetails && (
@@ -426,13 +436,15 @@ export default function UserListItem({
                 </button>
               )}
 
-              <button
-                onClick={() => setShowDetails(!showDetails)}
-                className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 text-sm text-gray-700 dark:text-gray-300 w-full text-left"
-              >
-                {showDetails ? <EyeOff size={16} /> : <Eye size={16} />}
-                {showDetails ? "Hide Details" : "View Details"}
-              </button>
+         <button
+  onClick={(e) => {
+    e.stopPropagation();
+    navigate(`/admin/users/${user.id}`);
+  }}
+  className="flex items-center gap-2 px-4 py-2"
+>
+  View Details
+</button>
 
               <div className="border-t border-gray-200 dark:border-gray-700 my-1" />
 

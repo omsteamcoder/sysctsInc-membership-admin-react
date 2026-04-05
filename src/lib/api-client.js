@@ -66,6 +66,8 @@ export const usersApi = {
       legacy_user_flag: flag,
     }),
 
+
+    
   // ===== LEGACY SUPPORT =====
   sendLegacyLogin: (id) => apiClient.post(`/users/${id}/send-legacy-login`),
 
@@ -149,6 +151,29 @@ export const plansApi = {
   toggleActive: (id) => apiClient.put(`/plans/${id}/toggle-active`),
 };
 
+
+// -------------------- MEMBERSHIP API --------------------
+export const membershipApi = {
+  // 🔴 ADMIN: Assign (membership or RBA)
+  assignPlan: (data) =>
+    apiClient.post("/membership/assign", data),
+
+  // 🔴 ADMIN: Extend membership
+  extendMembership: (data) =>
+    apiClient.post("/membership/extend", data),
+
+  // 🟢 USER: Get membership status
+  getStatus: () =>
+    apiClient.get("/membership/status"),
+
+  // 🟢 USER: Get RBA status
+  getRbaStatus: () =>
+    apiClient.get("/membership/rba/status"),
+};
+
+export const profileApi = {
+  getById: (id) => apiClient.get(`/profile/${id}`),
+};
 // -------------------- PAYMENTS API --------------------
 export const paymentsApi = {
   getAll: (params) => apiClient.get("/payments", { params }),

@@ -55,6 +55,10 @@ import TourDestinationList from "../pages/TourDestinationList";
 import TourDestinationForm from "../components/tours/TourDestinationForm";
 import TourItineraryList from "../pages/TourItineraryList";
 import TourItineraryForm from "../components/tours/TourItineraryForm";
+ 
+import UserDetailsPage from "../components/users/UserDetailsPage";
+
+<Route path="/admin/users/:id" element={<UserDetailsPage />} />
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -79,6 +83,8 @@ const router = createBrowserRouter(
         <Route path="add-user" element={<UserForm />} />
         <Route path="edit-user/:id" element={<UserForm />} />
         <Route path="manage-profiles" element={<ProfileList />} />
+
+        <Route path="/admin/users/:id" element={<UserDetailsPage />} />
 
         {/* Profile Management */}
         <Route path="add-profile" element={<AddProfilePage />} />
