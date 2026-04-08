@@ -54,7 +54,7 @@ export function BlogForm() {
 
   const [keywordInput, setKeywordInput] = useState("");
 
-  // Mobile responsiveness
+  // Mobile responsiveness:
   useEffect(() => {
     const checkMobile = () => {
       setIsMobileView(window.innerWidth < 768);
